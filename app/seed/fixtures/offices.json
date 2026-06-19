@@ -1,0 +1,8 @@
+[
+  {"code": "DIPUTADO", "display_name": "Diputado/a", "level": "NACIONAL"},
+  {"code": "SENADOR", "display_name": "Senador/a", "level": "NACIONAL"},
+  {"code": "GOBERNADOR_REGIONAL", "display_name": "Gobernador/a Regional", "level": "REGIONAL"},
+  {"code": "CONSEJERO_REGIONAL", "display_name": "Consejero/a Regional", "level": "REGIONAL"},
+  {"code": "ALCALDE", "display_name": "Alcalde/sa", "level": "COMUNAL"},
+  {"code": "CONCEJAL", "display_name": "Concejal/a", "level": "COMUNAL"}
+]

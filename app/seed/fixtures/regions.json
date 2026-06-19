@@ -1,0 +1,18 @@
+[
+  {"name": "Arica y Parinacota", "roman_numeral": "XV"},
+  {"name": "Tarapacá", "roman_numeral": "I"},
+  {"name": "Antofagasta", "roman_numeral": "II"},
+  {"name": "Atacama", "roman_numeral": "III"},
+  {"name": "Coquimbo", "roman_numeral": "IV"},
+  {"name": "Valparaíso", "roman_numeral": "V"},
+  {"name": "Metropolitana de Santiago", "roman_numeral": "RM"},
+  {"name": "Libertador General Bernardo O'Higgins", "roman_numeral": "VI"},
+  {"name": "Maule", "roman_numeral": "VII"},
+  {"name": "Ñuble", "roman_numeral": "XVI"},
+  {"name": "Biobío", "roman_numeral": "VIII"},
+  {"name": "La Araucanía", "roman_numeral": "IX"},
+  {"name": "Los Ríos", "roman_numeral": "XIV"},
+  {"name": "Los Lagos", "roman_numeral": "X"},
+  {"name": "Aysén del General Carlos Ibáñez del Campo", "roman_numeral": "XI"},
+  {"name": "Magallanes y de la Antártica Chilena", "roman_numeral": "XII"}
+]

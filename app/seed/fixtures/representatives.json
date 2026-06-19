@@ -1,0 +1,305 @@
+[
+  {
+    "commune_slug": "nunoa",
+    "office_code": "ALCALDE",
+    "full_name": "Sebastián Sutil Revuelta",
+    "rut": "12.345.678-9",
+    "party_abbreviation": "IND",
+    "pact_name": "Independientes Fuera de Pacto",
+    "period_start": "2024-12-06",
+    "period_end": null,
+    "term_number": 1,
+    "bio_summary": "Abogado, magíster en derecho público. Especialista en gestión municipal.",
+    "contacts": [
+      {"kind": "EMAIL_PRIMARY", "value": "alcalde@nunoa.cl", "is_verified": true},
+      {"kind": "PHONE", "value": "+56 2 2345 6789", "is_verified": true},
+      {"kind": "WEBSITE", "value": "https://www.nunoa.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "nunoa",
+    "office_code": "CONCEJAL",
+    "full_name": "Andrés Zarhi Troyack",
+    "rut": "10.234.567-8",
+    "party_abbreviation": "RN",
+    "pact_name": "Chile Vamos",
+    "period_start": "2024-12-06",
+    "period_end": null,
+    "term_number": 2,
+    "bio_summary": "Concejal reelecto. Presidente de la comisión de Seguridad.",
+    "contacts": [
+      {"kind": "EMAIL_PRIMARY", "value": "azarhi@concejonunoa.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "nunoa",
+    "office_code": "CONCEJAL",
+    "full_name": "Paulina Fresno Urizar",
+    "rut": "15.876.543-2",
+    "party_abbreviation": "PS",
+    "pact_name": "Unidad por el Cambio",
+    "period_start": "2024-12-06",
+    "period_end": null,
+    "term_number": 1,
+    "bio_summary": "Asistente social, magíster en políticas públicas.",
+    "contacts": [
+      {"kind": "EMAIL_PRIMARY", "value": "pfresno@concejonunoa.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "nunoa",
+    "office_code": "GOBERNADOR_REGIONAL",
+    "full_name": "Claudio Orrego Larraín",
+    "rut": "8.765.432-1",
+    "party_abbreviation": "DC",
+    "pact_name": "Contigo Chile Mejor",
+    "period_start": "2024-11-12",
+    "period_end": null,
+    "term_number": 2,
+    "bio_summary": "Gobernador reelecto de la Región Metropolitana.",
+    "contacts": [
+      {"kind": "EMAIL_INSTITUCIONAL", "value": "gobierno@.gobiernoregionalrm.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "nunoa",
+    "office_code": "CONSEJERO_REGIONAL",
+    "full_name": "Marta González Vidal",
+    "rut": "13.456.789-0",
+    "party_abbreviation": "UDI",
+    "pact_name": "Chile Vamos",
+    "period_start": "2024-11-12",
+    "period_end": null,
+    "term_number": 1,
+    "bio_summary": "CORE. Abogada con foco en seguridad ciudadana.",
+    "contacts": [
+      {"kind": "EMAIL_PRIMARY", "value": "mgonzalez@corerm.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "nunoa",
+    "office_code": "DIPUTADO",
+    "full_name": "Diego Ibáñez Contardo",
+    "rut": "16.789.012-3",
+    "party_abbreviation": "CS",
+    "pact_name": "Frente Amplio",
+    "period_start": "2026-03-11",
+    "period_end": null,
+    "term_number": 2,
+    "bio_summary": "Diputado del Distrito 12. Economista, enfocado en seguridad y derechos sociales.",
+    "contacts": [
+      {"kind": "EMAIL_INSTITUCIONAL", "value": "dibanez@congreso.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "nunoa",
+    "office_code": "DIPUTADO",
+    "full_name": "Catalina del Real Mihovilovic",
+    "rut": "14.567.890-1",
+    "party_abbreviation": "RN",
+    "pact_name": "Chile Vamos",
+    "period_start": "2026-03-11",
+    "period_end": null,
+    "term_number": 1,
+    "bio_summary": "Diputada electa, abogada constitucionalista.",
+    "contacts": [
+      {"kind": "EMAIL_INSTITUCIONAL", "value": "cdelreal@congreso.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "nunoa",
+    "office_code": "SENADOR",
+    "full_name": "Juan Ignacio Latorre Carmona",
+    "rut": "11.345.678-2",
+    "party_abbreviation": "RD",
+    "pact_name": "Frente Amplio",
+    "period_start": "2026-03-11",
+    "period_end": null,
+    "term_number": 2,
+    "bio_summary": "Senador por la Región Metropolitana. Ex intendente.",
+    "contacts": [
+      {"kind": "EMAIL_INSTITUCIONAL", "value": "jlatorre@senado.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "providencia",
+    "office_code": "ALCALDE",
+    "full_name": "Evelyn Matthei Fornet",
+    "rut": "7.654.321-0",
+    "party_abbreviation": "UDI",
+    "pact_name": "Chile Vamos",
+    "period_start": "2024-12-06",
+    "period_end": null,
+    "term_number": 1,
+    "bio_summary": "Alcaldesa. Economista, ex ministra del Trabajo.",
+    "contacts": [
+      {"kind": "EMAIL_PRIMARY", "value": "alcaldesa@providencia.cl", "is_verified": true},
+      {"kind": "WEBSITE", "value": "https://www.providencia.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "providencia",
+    "office_code": "CONCEJAL",
+    "full_name": "Jaime Bellolio Avaria",
+    "rut": "12.456.789-3",
+    "party_abbreviation": "UDI",
+    "pact_name": "Chile Vamos",
+    "period_start": "2024-12-06",
+    "period_end": null,
+    "term_number": 1,
+    "bio_summary": "Concejal, ex ministro Vocero.",
+    "contacts": [
+      {"kind": "EMAIL_PRIMARY", "value": "jbellolio@concejoprov.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "providencia",
+    "office_code": "DIPUTADO",
+    "full_name": "Tomás Hirsch Goldschmidt",
+    "rut": "9.876.543-0",
+    "party_abbreviation": "PH",
+    "pact_name": "Frente Amplio",
+    "period_start": "2026-03-11",
+    "period_end": null,
+    "term_number": 1,
+    "bio_summary": "Diputado Distrito 11.",
+    "contacts": [
+      {"kind": "EMAIL_INSTITUCIONAL", "value": "thirsch@congreso.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "maipu",
+    "office_code": "ALCALDE",
+    "full_name": "Tomás Vodanovic Escudero",
+    "rut": "17.890.123-4",
+    "party_abbreviation": "RD",
+    "pact_name": "Frente Amplio",
+    "period_start": "2024-12-06",
+    "period_end": null,
+    "term_number": 1,
+    "bio_summary": "Alcalde. Periodista y político.",
+    "contacts": [
+      {"kind": "EMAIL_PRIMARY", "value": "alcalde@maipu.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "maipu",
+    "office_code": "CONCEJAL",
+    "full_name": "Carol Bown Sepúlveda",
+    "rut": "13.567.890-2",
+    "party_abbreviation": "UDI",
+    "pact_name": "Chile Vamos",
+    "period_start": "2024-12-06",
+    "period_end": null,
+    "term_number": 1,
+    "bio_summary": "Concejala reelecta.",
+    "contacts": [
+      {"kind": "EMAIL_PRIMARY", "value": "cbown@concejo.maipu.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "maipu",
+    "office_code": "DIPUTADO",
+    "full_name": "Loreana Norambuena Sandoval",
+    "rut": "14.678.901-3",
+    "party_abbreviation": "UDI",
+    "pact_name": "Chile Vamos",
+    "period_start": "2026-03-11",
+    "period_end": null,
+    "term_number": 1,
+    "bio_summary": "Diputada del Distrito 14.",
+    "contacts": [
+      {"kind": "EMAIL_INSTITUCIONAL", "value": "lnorambuena@congreso.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "valparaiso",
+    "office_code": "ALCALDE",
+    "full_name": "Camilo Krstulovic Varela",
+    "rut": "15.789.012-4",
+    "party_abbreviation": "IND",
+    "pact_name": "Independientes Fuera de Pacto",
+    "period_start": "2024-12-06",
+    "period_end": null,
+    "term_number": 1,
+    "bio_summary": "Alcalde. Ingeniero comercial.",
+    "contacts": [
+      {"kind": "EMAIL_PRIMARY", "value": "alcalde@munivalpo.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "valparaiso",
+    "office_code": "DIPUTADO",
+    "full_name": "Marcela Cubillos Sigall",
+    "rut": "12.567.890-1",
+    "party_abbreviation": "PRCH",
+    "pact_name": "Todo por Chile",
+    "period_start": "2026-03-11",
+    "period_end": null,
+    "term_number": 1,
+    "bio_summary": "Diputada Distrito 8.",
+    "contacts": [
+      {"kind": "EMAIL_INSTITUCIONAL", "value": "mcubillos@congreso.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "vina-del-mar",
+    "office_code": "ALCALDE",
+    "full_name": "Macarena Ripamonti Serrano",
+    "rut": "16.890.123-5",
+    "party_abbreviation": "RD",
+    "pact_name": "Frente Amplio",
+    "period_start": "2024-12-06",
+    "period_end": null,
+    "term_number": 1,
+    "bio_summary": "Alcaldesa reelecta.",
+    "contacts": [
+      {"kind": "EMAIL_PRIMARY", "value": "alcaldesa@vregion.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "concepcion",
+    "office_code": "ALCALDE",
+    "full_name": "Álvaro Ortíz Vera",
+    "rut": "13.678.901-4",
+    "party_abbreviation": "DC",
+    "pact_name": "Contigo Chile Mejor",
+    "period_start": "2024-12-06",
+    "period_end": null,
+    "term_number": 2,
+    "bio_summary": "Alcalde. Ingeniero comercial.",
+    "contacts": [
+      {"kind": "EMAIL_PRIMARY", "value": "alcalde@concepcion.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "temuco",
+    "office_code": "ALCALDE",
+    "full_name": "Roberto Neira Aburto",
+    "rut": "14.789.012-5",
+    "party_abbreviation": "IND",
+    "pact_name": "Independientes Fuera de Pacto",
+    "period_start": "2024-12-06",
+    "period_end": null,
+    "term_number": 1,
+    "bio_summary": "Alcalde. Abogado.",
+    "contacts": [
+      {"kind": "EMAIL_PRIMARY", "value": "alcalde@temuco.cl", "is_verified": true}
+    ]
+  },
+  {
+    "commune_slug": "antofagasta",
+    "office_code": "ALCALDE",
+    "full_name": "Sonia Navarro Vargas",
+    "rut": "15.890.123-6",
+    "party_abbreviation": "IND",
+    "pact_name": "Independientes Fuera de Pacto",
+    "period_start": "2024-12-06",
+    "period_end": null,
+    "term_number": 1,
+    "bio_summary": "Alcaldesa.",
+    "contacts": [
+      {"kind": "EMAIL_PRIMARY", "value": "alcaldesa@antofagasta.cl", "is_verified": true}
+    ]
+  }
+]
