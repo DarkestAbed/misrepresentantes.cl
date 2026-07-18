@@ -1,0 +1,118 @@
+"""Public HTML pages."""
+
+from __future__ import annotations
+
+from html import escape
+
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import HTMLResponse, RedirectResponse
+from sqlalchemy.orm import Session, selectinload
+from sqlmodel import select
+
+from misrepresentantes.db import get_session
+from misrepresentantes.models import Commune, Representative
+from misrepresentantes.pages.components import (
+    page,
+    representative_card,
+    search_input,
+    suggestion_link,
+)
+
+router = APIRouter(tags=["pages"])
+
+
+@router.get("/", response_class=HTMLResponse)
+def home() -> str:
+    body = (
+        "<h1>Busca tus representantes</h1>"
+        "<p>Ingresa el nombre de tu comuna para conocer a todos tus representantes electos "
+        "actualmente en ejercicio: alcaldes, concejales, consejeros regionales, gobernador, "
+        "diputados y senadores.</p>"
+        f"{search_input()}"
+        "<div id='suggestions' class='suggestions'></div>"
+    )
+    return HTMLResponse(page("Mis Representantes", body))
+
+
+@router.get("/comuna/buscar", response_class=HTMLResponse)
+def search_commune_page(q: str, session: Session = Depends(get_session)) -> str:
+    stmt = select(Commune).where(Commune.name.ilike(f"%{q}%")).order_by(Commune.name).limit(10)
+    communes = session.scalars(stmt).all()
+
+    if not communes:
+        body = (
+            "<h1>No se encontraron comunas</h1>"
+            f"<p>No hay resultados para <strong>{escape(q)}</strong>.</p>"
+            f"{search_input()}"
+        )
+        return HTMLResponse(page("Comuna no encontrada - Mis Representantes", body))
+
+    if len(communes) == 1:
+        return RedirectResponse(url=f"/comuna/{communes[0].slug}", status_code=302)
+
+    suggestions_html = " ".join(suggestion_link(c.name, c.slug) for c in communes)
+    body = (
+        f"<h1>Resultados para {escape(q)}</h1>"
+        f"<p>Selecciona una comuna:</p>"
+        f"<div class='suggestions'>{suggestions_html}</div>"
+    )
+    return HTMLResponse(page("Resultados - Mis Representantes", body))
+
+
+@router.get("/comuna/{slug}", response_class=HTMLResponse)
+def commune_detail(slug: str, session: Session = Depends(get_session)) -> str:
+    commune = session.scalar(select(Commune).where(Commune.slug == slug))
+    if commune is None:
+        raise HTTPException(status_code=404, detail="Comuna no encontrada")
+
+    stmt = (
+        select(Representative)
+        .where(Representative.commune_id == commune.id)
+        .options(
+            selectinload(Representative.office),
+            selectinload(Representative.party),
+            selectinload(Representative.terms),
+            selectinload(Representative.social_accounts),
+        )
+        .order_by(Representative.office_id, Representative.full_name)
+    )
+    reps = session.scalars(stmt).all()
+
+    if not reps:
+        body = (
+            f"<h1>{escape(commune.name)}</h1>"
+            "<p class='empty'>No hay representantes registrados para esta comuna.</p>"
+            f"{search_input()}"
+        )
+        return HTMLResponse(page(f"{commune.name} - Mis Representantes", body))
+
+    rep_cards = []
+    for rep in reps:
+        term = rep.terms[0] if rep.terms else None
+        term_text = (
+            f"{term.start_date.strftime('%d/%m/%Y')} – {term.end_date.strftime('%d/%m/%Y')}"
+            if term
+            else "No informado"
+        )
+        social_links = [
+            f"<a href='{escape(s.url)}' target='_blank' rel='noopener'>{escape(s.platform.capitalize())}</a>"
+            for s in rep.social_accounts
+        ]
+        rep_cards.append(
+            representative_card(
+                full_name=rep.full_name,
+                office_name=rep.office.name,
+                jurisdiction=rep.jurisdiction,
+                party_name=rep.party.name if rep.party else None,
+                email=rep.email,
+                term_text=term_text,
+                photo_url=rep.photo_url,
+                social_links=social_links,
+            )
+        )
+
+    body = (
+        f"<h1>Representantes de {escape(commune.name)}</h1>"
+        f"{search_input()}" + "<div class='results'>" + "".join(rep_cards) + "</div>"
+    )
+    return HTMLResponse(page(f"{commune.name} - Mis Representantes", body))

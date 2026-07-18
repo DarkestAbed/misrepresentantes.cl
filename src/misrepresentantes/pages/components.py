@@ -1,0 +1,269 @@
+"""Shared HTML components and styles."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from html import escape
+
+CSS = """
+:root {
+  --bg: #ffffff;
+  --fg: #111111;
+  --fg-2: #555555;
+  --fg-3: #888888;
+  --border: #dddddd;
+  --accent: #0066cc;
+  --accent-hover: #004499;
+  --card-bg: #f9f9f9;
+  --placeholder-bg: #e5e5e5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.5;
+}
+header.site {
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.5rem;
+}
+header.site .inner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+header.site a.logo {
+  color: var(--fg);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+header.site .tagline {
+  color: var(--fg-2);
+  font-size: 0.9rem;
+}
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+h1, h2, h3 { margin: 0 0 0.75rem 0; line-height: 1.2; }
+p { margin: 0 0 1rem 0; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.search-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+input[type="text"] {
+  flex: 1;
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+button {
+  font: inherit;
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #ffffff;
+  cursor: pointer;
+}
+button:hover { background: var(--accent-hover); }
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.suggestion {
+  display: inline-block;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--fg-2);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.suggestion:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.rep-card {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.rep-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--placeholder-bg);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-3);
+  font-size: 0.7rem;
+  text-align: center;
+  overflow: hidden;
+}
+.rep-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rep-body { flex: 1; }
+.rep-name {
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-bottom: 0.25rem;
+}
+.rep-office {
+  color: var(--fg-2);
+  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+}
+.rep-meta {
+  color: var(--fg-3);
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+.rep-party {
+  font-weight: 600;
+}
+.rep-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+}
+.empty {
+  color: var(--fg-2);
+  font-style: italic;
+}
+footer.site {
+  border-top: 1px solid var(--border);
+  padding: 1rem 1.5rem;
+  margin-top: 2rem;
+}
+footer.site .inner {
+  max-width: 900px;
+  margin: 0 auto;
+  color: var(--fg-3);
+  font-size: 0.85rem;
+}
+@media (max-width: 600px) {
+  .container { padding: 1rem; }
+  header.site .inner { flex-direction: column; gap: 0.25rem; }
+  .rep-card { gap: 0.75rem; }
+  .rep-avatar { width: 48px; height: 48px; }
+}
+"""
+
+AVATAR_SVG = """
+<svg viewBox="0 0 64 64" width="64" height="64" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="32" cy="32" r="32" fill="#e5e5e5"/>
+  <circle cx="32" cy="24" r="12" fill="#bbbbbb"/>
+  <path d="M10 56c0-12 10-20 22-20s22 8 22 20" fill="#bbbbbb"/>
+</svg>
+"""
+
+
+def page(title: str, body_html: str, extra_scripts: str = "") -> str:
+    scripts = f"<script>{extra_scripts}</script>" if extra_scripts else ""
+    return (
+        "<!doctype html>"
+        '<html lang="es">'
+        "<head>"
+        "<meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+        f"<title>{escape(title)}</title>"
+        f"<style>{CSS}</style>"
+        "</head>"
+        "<body>"
+        "<header class='site'><div class='inner'>"
+        "<a href='/' class='logo'>Mis Representantes</a>"
+        "<span class='tagline'>Información pública de representantes electos en Chile</span>"
+        "</div></header>"
+        f"<main class='container'>{body_html}</main>"
+        "<footer class='site'><div class='inner'>"
+        "Mis Representantes · Datos de ejemplo para fines informativos"
+        "</div></footer>"
+        f"{scripts}"
+        "</body></html>"
+    )
+
+
+def card(html: str) -> str:
+    return f"<section class='card'>{html}</section>"
+
+
+def search_input() -> str:
+    return (
+        "<form class='search-form' method='get' action='/comuna/buscar'>"
+        "<input type='text' name='q' id='comuna-input' placeholder='Escribe el nombre de tu comuna…' autocomplete='off' required>"
+        "<button type='submit'>Buscar</button>"
+        "</form>"
+        "<div id='suggestions' class='suggestions'></div>"
+    )
+
+
+def avatar(photo_url: str | None) -> str:
+    if photo_url:
+        return (
+            f"<div class='rep-avatar'>"
+            f"<img src='{escape(photo_url)}' alt='Foto de representante' loading='lazy' onerror='this.outerHTML={repr(AVATAR_SVG)}'>"
+            f"</div>"
+        )
+    return f"<div class='rep-avatar'>{AVATAR_SVG}</div>"
+
+
+def representative_card(
+    full_name: str,
+    office_name: str,
+    jurisdiction: str | None,
+    party_name: str | None,
+    email: str,
+    term_text: str,
+    photo_url: str | None,
+    social_links: Iterable[str],
+) -> str:
+    jurisdiction_html = f" · {escape(jurisdiction)}" if jurisdiction else ""
+    party_html = (
+        f"<span class='rep-party'>{escape(party_name or 'Independiente')}</span>"
+        if party_name
+        else ""
+    )
+    email_html = f"<a href='mailto:{escape(email)}'>{escape(email)}</a>"
+    social_html = " · ".join(social_links) if social_links else ""
+    social_block = f"<div class='rep-social'>{social_html}</div>" if social_html else ""
+
+    return (
+        "<article class='card rep-card'>"
+        f"{avatar(photo_url)}"
+        "<div class='rep-body'>"
+        f"<div class='rep-name'>{escape(full_name)}</div>"
+        f"<div class='rep-office'>{escape(office_name)}{jurisdiction_html}</div>"
+        f"<div class='rep-meta'>{party_html} · {email_html} · Período: {escape(term_text)}</div>"
+        f"{social_block}"
+        "</div>"
+        "</article>"
+    )
+
+
+def suggestion_link(name: str, slug: str) -> str:
+    return f"<a class='suggestion' href='/comuna/{escape(slug)}'>{escape(name)}</a>"
