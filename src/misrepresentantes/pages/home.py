@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, selectinload
 from sqlmodel import select
 
 from misrepresentantes.db import get_session
-from misrepresentantes.models import Commune, Representative
+from misrepresentantes.models import Commune, Province, Representative
 from misrepresentantes.pages.components import (
     page,
     representative_card,
@@ -22,10 +22,25 @@ from misrepresentantes.pages.components import (
 router = APIRouter(tags=["pages"])
 
 
+SOCIAL_LABELS: dict[str, str] = {
+    "x": "X (Twitter)",
+    "twitter": "X (Twitter)",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "linkedin": "LinkedIn",
+    "web": "Página oficial",
+    "website": "Página oficial",
+}
+
+
 def _normalize(text: str) -> str:
     return "".join(
         c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)
     ).lower()
+
+
+def _social_label(platform: str) -> str:
+    return SOCIAL_LABELS.get(platform.lower(), platform.capitalize())
 
 
 @router.get("/", response_class=HTMLResponse)
@@ -81,6 +96,9 @@ def commune_detail(slug: str, session: Session = Depends(get_session)) -> str:
             selectinload(Representative.party),
             selectinload(Representative.terms),
             selectinload(Representative.social_accounts),
+            selectinload(Representative.commune)
+            .selectinload(Commune.province)
+            .selectinload(Province.region),
         )
         .order_by(Representative.office_id, Representative.full_name)
     )
@@ -102,8 +120,13 @@ def commune_detail(slug: str, session: Session = Depends(get_session)) -> str:
             if term
             else "No informado"
         )
+        region_name = (
+            rep.commune.province.region.name
+            if rep.commune and rep.commune.province and rep.commune.province.region
+            else ""
+        )
         social_links = [
-            f"<a href='{escape(s.url)}' target='_blank' rel='noopener'>{escape(s.platform.capitalize())}</a>"
+            f"<a href='{escape(s.url)}' target='_blank' rel='noopener'>{escape(_social_label(s.platform))}</a>"
             for s in rep.social_accounts
         ]
         rep_cards.append(
@@ -111,6 +134,8 @@ def commune_detail(slug: str, session: Session = Depends(get_session)) -> str:
                 full_name=rep.full_name,
                 office_name=rep.office.name,
                 jurisdiction=rep.jurisdiction,
+                commune_name=rep.commune.name,
+                region_name=region_name,
                 party_name=rep.party.name if rep.party else None,
                 email=rep.email,
                 term_text=term_text,

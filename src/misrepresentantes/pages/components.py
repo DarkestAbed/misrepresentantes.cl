@@ -132,7 +132,7 @@ button:hover { background: var(--accent-hover); }
   font-size: 1.1rem;
   margin-bottom: 0.25rem;
 }
-.rep-office {
+.rep-geo {
   color: var(--fg-2);
   font-size: 0.95rem;
   margin-bottom: 0.25rem;
@@ -140,10 +140,14 @@ button:hover { background: var(--accent-hover); }
 .rep-meta {
   color: var(--fg-3);
   font-size: 0.9rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.25rem;
 }
 .rep-party {
   font-weight: 600;
+}
+.rep-email {
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
 }
 .rep-social {
   display: flex;
@@ -236,30 +240,29 @@ def representative_card(
     full_name: str,
     office_name: str,
     jurisdiction: str | None,
+    commune_name: str,
+    region_name: str,
     party_name: str | None,
     email: str,
     term_text: str,
     photo_url: str | None,
     social_links: Iterable[str],
 ) -> str:
-    jurisdiction_html = f" · {escape(jurisdiction)}" if jurisdiction else ""
-    party_html = (
-        f"<span class='rep-party'>{escape(party_name or 'Independiente')}</span>"
-        if party_name
-        else ""
-    )
+    geo_parts = [p for p in [office_name, jurisdiction, f"{commune_name} / {region_name}"] if p]
+    geo_line = " - ".join(escape(p) for p in geo_parts)
+    party = escape(party_name or "Independiente")
     email_html = f"<a href='mailto:{escape(email)}'>{escape(email)}</a>"
-    social_html = " · ".join(social_links) if social_links else ""
-    social_block = f"<div class='rep-social'>{social_html}</div>" if social_html else ""
+    social_html = " - ".join(social_links) if social_links else ""
 
     return (
         "<article class='card rep-card'>"
         f"{avatar(photo_url)}"
         "<div class='rep-body'>"
         f"<div class='rep-name'>{escape(full_name)}</div>"
-        f"<div class='rep-office'>{escape(office_name)}{jurisdiction_html}</div>"
-        f"<div class='rep-meta'>{party_html} · {email_html} · Período: {escape(term_text)}</div>"
-        f"{social_block}"
+        f"<div class='rep-geo'>{geo_line}</div>"
+        f"<div class='rep-meta'>{party} · Período: {escape(term_text)}</div>"
+        f"<div class='rep-email'>{email_html}</div>"
+        f"<div class='rep-social'>{social_html}</div>"
         "</div>"
         "</article>"
     )
