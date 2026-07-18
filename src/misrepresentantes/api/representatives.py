@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import unicodedata
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session, selectinload
 from sqlmodel import select
@@ -12,6 +14,12 @@ from misrepresentantes.models import Commune, Representative
 from misrepresentantes.schemas import CommuneOut, PartyOut, RepresentativeOut
 
 router = APIRouter(tags=["representatives"])
+
+
+def _normalize(text: str) -> str:
+    return "".join(
+        c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)
+    ).lower()
 
 
 def _request_ip(request: Request) -> str:
@@ -44,9 +52,10 @@ def search_communes(
     q: str = Query(default="", min_length=1, max_length=120),
     session: Session = Depends(get_session),
 ) -> list[CommuneOut]:
-    stmt = select(Commune).where(Commune.name.ilike(f"%{q}%")).order_by(Commune.name).limit(10)
-    rows = session.scalars(stmt).all()
-    return [CommuneOut.model_validate(c) for c in rows]
+    normalized_q = _normalize(q)
+    rows = session.scalars(select(Commune).order_by(Commune.name)).all()
+    filtered = [c for c in rows if normalized_q in _normalize(c.name)][:10]
+    return [CommuneOut.model_validate(c) for c in filtered]
 
 
 @router.get("/comunas/{slug}/representantes", response_model=list[RepresentativeOut])

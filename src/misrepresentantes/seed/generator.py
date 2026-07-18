@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 import random
 import re
+import unicodedata
 from datetime import UTC, date, datetime
 
 from sqlalchemy.engine import Engine
@@ -46,7 +47,10 @@ REPS_PER_OFFICE = 10
 
 
 def _slugify_email(value: str) -> str:
-    return re.sub(r"[^a-z0-9.]+", ".", value.lower().strip("."))
+    normalized = "".join(
+        c for c in unicodedata.normalize("NFKD", value) if not unicodedata.combining(c)
+    )
+    return re.sub(r"[^a-z0-9.]+", ".", normalized.lower().strip("."))
 
 
 def _generate_unique_name(rng: random.Random, used: set[str]) -> str:

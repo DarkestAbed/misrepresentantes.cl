@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import unicodedata
 from html import escape
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -21,6 +22,12 @@ from misrepresentantes.pages.components import (
 router = APIRouter(tags=["pages"])
 
 
+def _normalize(text: str) -> str:
+    return "".join(
+        c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)
+    ).lower()
+
+
 @router.get("/", response_class=HTMLResponse)
 def home() -> str:
     body = (
@@ -36,8 +43,9 @@ def home() -> str:
 
 @router.get("/comuna/buscar", response_class=HTMLResponse)
 def search_commune_page(q: str, session: Session = Depends(get_session)) -> str:
-    stmt = select(Commune).where(Commune.name.ilike(f"%{q}%")).order_by(Commune.name).limit(10)
-    communes = session.scalars(stmt).all()
+    normalized_q = _normalize(q)
+    rows = session.scalars(select(Commune).order_by(Commune.name)).all()
+    communes = [c for c in rows if normalized_q in _normalize(c.name)][:10]
 
     if not communes:
         body = (
