@@ -13,6 +13,8 @@ def test_home_page(client: TestClient) -> None:
     assert "id='autocomplete'" in response.text
     assert "data-autocomplete-url='/api/comunas'" in response.text
     assert "autocomplete-item" in response.text
+    assert "id='theme-toggle'" in response.text
+    assert "misrep-theme" in response.text
 
 
 def test_search_commune_page_single_result(seeded_client: TestClient) -> None:
@@ -25,6 +27,7 @@ def test_search_commune_page_multiple_results(seeded_client: TestClient) -> None
     assert response.status_code == 200
     assert "Selecciona una comuna" in response.text or "Resultados para san" in response.text
     assert "id='autocomplete'" in response.text
+    assert "id='theme-toggle'" in response.text
 
 
 def test_commune_detail_page(seeded_client: TestClient) -> None:
@@ -33,6 +36,7 @@ def test_commune_detail_page(seeded_client: TestClient) -> None:
     assert "Representantes de Santiago" in response.text
     assert "mailto:" in response.text
     assert "id='autocomplete'" in response.text
+    assert "id='theme-toggle'" in response.text
 
 
 def test_commune_detail_page_not_found(seeded_client: TestClient) -> None:

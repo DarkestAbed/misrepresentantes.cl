@@ -17,6 +17,17 @@ CSS = """
   --card-bg: #f9f9f9;
   --placeholder-bg: #e5e5e5;
 }
+body.dark {
+  --bg: #111111;
+  --fg: #eeeeee;
+  --fg-2: #bbbbbb;
+  --fg-3: #888888;
+  --border: #333333;
+  --accent: #4aa3ff;
+  --accent-hover: #7bbdff;
+  --card-bg: #1a1a1a;
+  --placeholder-bg: #2a2a2a;
+}
 * { box-sizing: border-box; }
 body {
   margin: 0;
@@ -45,6 +56,22 @@ header.site a.logo {
 header.site .tagline {
   color: var(--fg-2);
   font-size: 0.9rem;
+  flex: 1;
+}
+.theme-toggle {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--fg);
+  border-radius: 4px;
+  padding: 0.4rem 0.6rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+.theme-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: transparent;
 }
 .container {
   max-width: 900px;
@@ -136,7 +163,7 @@ button:hover { background: var(--accent-hover); }
 }
 .autocomplete-item:hover,
 .autocomplete-item.active {
-  background: #eef5fc;
+  background: rgba(74, 163, 255, 0.15);
   color: var(--accent);
 }
 .autocomplete-empty,
@@ -248,8 +275,43 @@ AVATAR_SVG = """
 """
 
 
+def theme_script() -> str:
+    return """
+(function() {
+  const STORAGE_KEY = 'misrep-theme';
+  const btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+
+  function getSaved() {
+    try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+  }
+  function setSaved(value) {
+    try { localStorage.setItem(STORAGE_KEY, value); } catch (e) {}
+  }
+  function applyTheme(theme) {
+    if (theme === 'dark') document.body.classList.add('dark');
+    else document.body.classList.remove('dark');
+    btn.setAttribute('aria-label', theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+    btn.textContent = theme === 'dark' ? '☀' : '☾';
+  }
+
+  let theme = getSaved();
+  if (!theme) {
+    theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  applyTheme(theme);
+
+  btn.addEventListener('click', function() {
+    const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+    setSaved(next);
+    applyTheme(next);
+  });
+})();
+"""
+
+
 def page(title: str, body_html: str, extra_scripts: str = "") -> str:
-    scripts = f"<script>{extra_scripts}</script>" if extra_scripts else ""
+    scripts = f"<script>{theme_script()} {extra_scripts}</script>"
     return (
         "<!doctype html>"
         '<html lang="es">'
@@ -263,6 +325,7 @@ def page(title: str, body_html: str, extra_scripts: str = "") -> str:
         "<header class='site'><div class='inner'>"
         "<a href='/' class='logo'>Mis Representantes</a>"
         "<span class='tagline'>Información pública de representantes electos en Chile</span>"
+        "<button id='theme-toggle' class='theme-toggle' type='button' aria-label='Cambiar tema'>☾</button>"
         "</div></header>"
         f"<main class='container'>{body_html}</main>"
         "<footer class='site'><div class='inner'>"
