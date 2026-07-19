@@ -58,6 +58,7 @@ class Party(SQLModel, table=True):
     name: str = Field(max_length=120, unique=True, index=True)
     abbreviation: str = Field(max_length=20, unique=True, index=True)
     color_hex: str | None = Field(default=None, max_length=7)
+    spectrum: str | None = Field(default=None, max_length=40, index=True)
 
     representatives: list["Representative"] = Relationship(back_populates="party")
 

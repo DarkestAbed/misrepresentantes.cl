@@ -159,6 +159,24 @@ button:hover { background: var(--accent-hover); }
   color: var(--fg-2);
   font-style: italic;
 }
+.group {
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem 0.25rem 1.25rem;
+  margin-bottom: 1.5rem;
+  background: var(--bg);
+}
+.group h2 {
+  font-size: 1.15rem;
+  color: var(--fg);
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+}
+.group-cards {
+  display: grid;
+  gap: 1rem;
+}
 footer.site {
   border-top: 1px solid var(--border);
   padding: 1rem 1.5rem;
@@ -265,6 +283,15 @@ def representative_card(
         f"<div class='rep-social'>{social_html}</div>"
         "</div>"
         "</article>"
+    )
+
+
+def group_section(title: str, cards_html: str) -> str:
+    return (
+        f"<section class='group'>"
+        f"<h2>{escape(title)}</h2>"
+        f"<div class='group-cards'>{cards_html}</div>"
+        "</section>"
     )
 
 

@@ -38,12 +38,10 @@ from misrepresentantes.seed.data import (
     PARTIES,
     PROVINCES,
     REGIONS,
-    SOCIAL_PLATFORMS,
 )
 
 logger = logging.getLogger(__name__)
-SEED_VERSION = "poc-v1"
-REPS_PER_OFFICE = 10
+SEED_VERSION = "poc-v3"
 
 
 def _slugify_email(value: str) -> str:
@@ -114,13 +112,14 @@ def _seed_parties(session: Session) -> dict[str, int]:
     ids: dict[str, int] = {}
     for row in PARTIES:
         party = Party(
-            name=row["name"],  # type: ignore[arg-type]
-            abbreviation=row["abbreviation"],  # type: ignore[arg-type]
+            name=row["name"],
+            abbreviation=row["abbreviation"],
             color_hex=row.get("color_hex"),
+            spectrum=row.get("spectrum"),
         )
         session.add(party)
         session.flush()
-        ids[row["abbreviation"]] = party.id  # type: ignore[assignment]
+        ids[str(row["abbreviation"])] = party.id  # type: ignore[assignment]
     return ids
 
 
@@ -135,16 +134,32 @@ def _term_dates(office_code: str, rng: random.Random) -> tuple[date, date]:
         start = date(2022, 3, 11)
         end = date(2030, 3, 10)
 
-    # Add small random jitter to make dates realistic but not identical
     jitter_days = rng.randint(-15, 15)
     start = date.fromordinal(start.toordinal() + jitter_days)
     return start, end
+
+
+def _jurisdiction(office_code: str, commune_name: str, region_name: str) -> str:
+    if office_code == "ALCALDE":
+        return f"Municipio de {commune_name}"
+    if office_code == "CONCEJAL":
+        return f"Concejo Municipal de {commune_name}"
+    if office_code in {"CORE", "GOBERNADOR"}:
+        return region_name
+    return random.choice(JURISDICTIONS[office_code])
+
+
+def _social_url(platform: str, handle: str) -> str:
+    if platform == "website":
+        return f"https://{handle}.cl"
+    return f"https://{platform}.com/{handle}"
 
 
 def _seed_representatives(
     session: Session,
     rng: random.Random,
     commune_ids: dict[str, int],
+    region_by_commune: dict[str, str],
     office_ids: dict[str, int],
     party_ids: dict[str, int],
 ) -> int:
@@ -154,21 +169,22 @@ def _seed_representatives(
     used_emails: set[str] = set()
     count = 0
 
-    for office_code in office_ids:
-        for i in range(REPS_PER_OFFICE):
+    for commune_slug in slug_list:
+        commune_name = next(c["name"] for c in COMMUNES if c["slug"] == commune_slug)
+        region_name = region_by_commune[commune_slug]
+
+        for office_code in office_ids:
             full_name = _generate_unique_name(rng, used_names)
             base_email = _slugify_email(full_name)
             email = f"{base_email}@ejemplo.cl"
             if email in used_emails:
-                email = f"{base_email}.{i}@ejemplo.cl"
+                email = f"{base_email}.{count}@ejemplo.cl"
             used_emails.add(email)
 
-            commune_slug = rng.choice(slug_list)
             party_abbr = rng.choice(party_list)
-            jurisdiction = rng.choice(JURISDICTIONS[office_code])
+            jurisdiction = _jurisdiction(office_code, commune_name, region_name)
             start_date, end_date = _term_dates(office_code, rng)
 
-            # 50/50 chance of photo URL; some use a realistic placeholder URL
             if rng.random() < 0.5:
                 photo_url: str | None = (
                     f"https://randomuser.me/api/portraits/"
@@ -191,22 +207,20 @@ def _seed_representatives(
             session.flush()
 
             term = Term(
-                representative_id=rep.id,  # type: ignore[arg-type]
+                representative_id=rep.id,
                 start_date=start_date,
                 end_date=end_date,
             )
             session.add(term)
 
-            num_social = rng.choices([0, 1, 2, 3], weights=[20, 40, 30, 10])[0]
-            for _ in range(num_social):
-                platform = rng.choice(SOCIAL_PLATFORMS)
-                handle = _slugify_email(full_name).replace(".", "_")
-                url = f"https://{platform}.com/{handle}"
+            chosen_platforms = ["facebook", "instagram", "linkedin", "website"]
+            handle = _slugify_email(full_name).replace(".", "_")
+            for platform in chosen_platforms:
                 session.add(
                     SocialAccount(
-                        representative_id=rep.id,  # type: ignore[arg-type]
+                        representative_id=rep.id,
                         platform=platform,
-                        url=url,
+                        url=_social_url(platform, handle),
                     )
                 )
 
@@ -259,7 +273,14 @@ def run(
         commune_ids = _seed_communes(session, province_ids)
         office_ids = _seed_offices(session)
         party_ids = _seed_parties(session)
-        rep_count = _seed_representatives(session, rng, commune_ids, office_ids, party_ids)
+
+        region_by_commune = {}
+        for row in COMMUNES:
+            region_by_commune[row["slug"]] = row["region"]
+
+        rep_count = _seed_representatives(
+            session, rng, commune_ids, region_by_commune, office_ids, party_ids
+        )
 
         seed_run = SeedRun(
             version=SEED_VERSION,

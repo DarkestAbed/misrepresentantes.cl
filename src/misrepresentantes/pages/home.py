@@ -13,6 +13,7 @@ from sqlmodel import select
 from misrepresentantes.db import get_session
 from misrepresentantes.models import Commune, Province, Representative
 from misrepresentantes.pages.components import (
+    group_section,
     page,
     representative_card,
     search_input,
@@ -112,7 +113,14 @@ def commune_detail(slug: str, session: Session = Depends(get_session)) -> str:
         )
         return HTMLResponse(page(f"{commune.name} - Mis Representantes", body))
 
-    rep_cards = []
+    groups: list[tuple[str, set[str]]] = [
+        ("Comuna: alcalde y concejales", {"ALCALDE", "CONCEJAL"}),
+        ("Región: gobernador y consejeros regionales", {"GOBERNADOR", "CORE"}),
+        ("Diputados y diputadas", {"DIPUTADO"}),
+        ("Senadoras y senadores", {"SENADOR"}),
+    ]
+
+    group_cards: dict[str, list[str]] = {title: [] for title, _ in groups}
     for rep in reps:
         term = rep.terms[0] if rep.terms else None
         term_text = (
@@ -129,23 +137,35 @@ def commune_detail(slug: str, session: Session = Depends(get_session)) -> str:
             f"<a href='{escape(s.url)}' target='_blank' rel='noopener'>{escape(_social_label(s.platform))}</a>"
             for s in rep.social_accounts
         ]
-        rep_cards.append(
-            representative_card(
-                full_name=rep.full_name,
-                office_name=rep.office.name,
-                jurisdiction=rep.jurisdiction,
-                commune_name=rep.commune.name,
-                region_name=region_name,
-                party_name=rep.party.name if rep.party else None,
-                email=rep.email,
-                term_text=term_text,
-                photo_url=rep.photo_url,
-                social_links=social_links,
-            )
+        card = representative_card(
+            full_name=rep.full_name,
+            office_name=rep.office.name,
+            jurisdiction=rep.jurisdiction,
+            commune_name=rep.commune.name,
+            region_name=region_name,
+            party_name=rep.party.name if rep.party else None,
+            email=rep.email,
+            term_text=term_text,
+            photo_url=rep.photo_url,
+            social_links=social_links,
         )
+        for title, codes in groups:
+            if rep.office.code in codes:
+                group_cards[title].append(card)
+                break
+
+    group_sections = []
+    for title, _ in groups:
+        cards = group_cards[title]
+        if cards:
+            group_sections.append(group_section(title, "".join(cards)))
+        else:
+            group_sections.append(
+                group_section(title, "<p class='empty'>Sin representantes en este grupo.</p>")
+            )
 
     body = (
         f"<h1>Representantes de {escape(commune.name)}</h1>"
-        f"{search_input()}" + "<div class='results'>" + "".join(rep_cards) + "</div>"
+        f"{search_input()}" + "<div class='results'>" + "".join(group_sections) + "</div>"
     )
     return HTMLResponse(page(f"{commune.name} - Mis Representantes", body))

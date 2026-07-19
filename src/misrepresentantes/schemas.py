@@ -13,6 +13,7 @@ class PartyOut(BaseModel):
     name: str
     abbreviation: str
     color_hex: str | None = None
+    spectrum: str | None = None
 
 
 class OfficeOut(BaseModel):

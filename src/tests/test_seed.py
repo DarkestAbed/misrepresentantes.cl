@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from sqlmodel import select
 
 from misrepresentantes.models import Commune, Office, Party, Representative
-from misrepresentantes.seed.generator import REPS_PER_OFFICE
+from misrepresentantes.seed.data import COMMUNES
 from misrepresentantes.seed.generator import run as run_seed
 
 
@@ -16,9 +16,9 @@ def test_seed_counts(seeded_engine: Engine) -> None:
         offices = session.scalars(select(Office)).all()
         assert len(offices) == 6
         reps = session.scalars(select(Representative)).all()
-        assert len(reps) == len(offices) * REPS_PER_OFFICE
+        assert len(reps) == len(offices) * len(COMMUNES)
         communes = session.scalars(select(Commune)).all()
-        assert len(communes) > 0
+        assert len(communes) == len(COMMUNES)
         parties = session.scalars(select(Party)).all()
         assert len(parties) > 0
 
@@ -51,7 +51,8 @@ def test_seed_determinism() -> None:
     counts2 = run_seed(settings, force=True, engine=engine2)
 
     assert counts1 == counts2
-    assert counts1["representatives"] == 60
+    expected_reps = 6 * len(COMMUNES)
+    assert counts1["representatives"] == expected_reps
 
     engine1.dispose()
     engine2.dispose()
