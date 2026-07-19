@@ -50,8 +50,11 @@ def _rate_limit(request: Request) -> None:
 @router.get("/comunas", response_model=list[CommuneOut])
 def search_communes(
     q: str = Query(default="", min_length=1, max_length=120),
+    request: Request = None,
     session: Session = Depends(get_session),
 ) -> list[CommuneOut]:
+    if request:
+        _rate_limit(request)
     normalized_q = _normalize(q)
     rows = session.scalars(select(Commune).order_by(Commune.name)).all()
     filtered = [c for c in rows if normalized_q in _normalize(c.name)][:10]

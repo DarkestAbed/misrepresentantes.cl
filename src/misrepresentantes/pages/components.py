@@ -102,6 +102,49 @@ button:hover { background: var(--accent-hover); }
   border-color: var(--accent);
   color: var(--accent);
 }
+.search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.autocomplete {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  max-height: 320px;
+  overflow-y: auto;
+  z-index: 100;
+}
+.autocomplete[hidden] {
+  display: none;
+}
+.autocomplete-item {
+  display: block;
+  padding: 0.6rem 0.75rem;
+  color: var(--fg);
+  text-decoration: none;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+}
+.autocomplete-item:last-child {
+  border-bottom: none;
+}
+.autocomplete-item:hover,
+.autocomplete-item.active {
+  background: #eef5fc;
+  color: var(--accent);
+}
+.autocomplete-empty,
+.autocomplete-loading {
+  padding: 0.6rem 0.75rem;
+  color: var(--fg-2);
+  font-size: 0.9rem;
+}
 .rep-card {
   display: flex;
   gap: 1rem;
@@ -237,11 +280,128 @@ def card(html: str) -> str:
 def search_input() -> str:
     return (
         "<form class='search-form' method='get' action='/comuna/buscar'>"
-        "<input type='text' name='q' id='comuna-input' placeholder='Escribe el nombre de tu comuna…' autocomplete='off' required>"
+        "<div class='search-wrap'>"
+        "<input type='text' name='q' id='comuna-input' placeholder='Escribe el nombre de tu comuna…' "
+        "autocomplete='off' required data-autocomplete-url='/api/comunas' aria-autocomplete='list' aria-controls='autocomplete'>"
+        "<div id='autocomplete' class='autocomplete' role='listbox' hidden></div>"
+        "</div>"
         "<button type='submit'>Buscar</button>"
         "</form>"
-        "<div id='suggestions' class='suggestions'></div>"
     )
+
+
+def autocomplete_item(name: str, slug: str, active: bool = False) -> str:
+    cls = "autocomplete-item" + (" active" if active else "")
+    return (
+        f"<a class='{cls}' href='/comuna/{escape(slug)}' role='option' data-slug='{escape(slug)}'>"
+        f"{escape(name)}"
+        "</a>"
+    )
+
+
+def search_autocomplete_script() -> str:
+    return """
+(function() {
+  const input = document.getElementById('comuna-input');
+  if (!input) return;
+  const url = input.dataset.autocompleteUrl;
+  const box = document.getElementById('autocomplete');
+  if (!url || !box) return;
+
+  let debounceTimer = null;
+  let activeIndex = -1;
+  let items = [];
+
+  function closeBox() {
+    box.hidden = true;
+    box.innerHTML = '';
+    activeIndex = -1;
+    items = [];
+  }
+
+  function renderOptions(data) {
+    box.innerHTML = '';
+    activeIndex = -1;
+    if (!data.length) {
+      box.innerHTML = "<div class='autocomplete-empty'>No se encontraron comunas</div>";
+      box.hidden = false;
+      items = [];
+      return;
+    }
+    items = data.map(function(c) {
+      const el = document.createElement('a');
+      el.className = 'autocomplete-item';
+      el.href = '/comuna/' + encodeURIComponent(c.slug);
+      el.textContent = c.name;
+      el.setAttribute('role', 'option');
+      el.addEventListener('click', function(ev) {
+        ev.preventDefault();
+        window.location.href = el.href;
+      });
+      box.appendChild(el);
+      return el;
+    });
+    box.hidden = false;
+  }
+
+  function updateActive() {
+    items.forEach(function(el, idx) {
+      if (idx === activeIndex) {
+        el.classList.add('active');
+        el.setAttribute('aria-selected', 'true');
+        el.scrollIntoView({ block: 'nearest' });
+      } else {
+        el.classList.remove('active');
+        el.removeAttribute('aria-selected');
+      }
+    });
+  }
+
+  function fetchSuggestions(q) {
+    if (!q) { closeBox(); return; }
+    box.innerHTML = "<div class='autocomplete-loading'>Buscando…</div>";
+    box.hidden = false;
+    fetch(url + '?q=' + encodeURIComponent(q))
+      .then(function(r) { return r.json(); })
+      .then(function(data) { renderOptions(data); })
+      .catch(function() { closeBox(); });
+  }
+
+  input.addEventListener('input', function() {
+    clearTimeout(debounceTimer);
+    const q = input.value.trim();
+    if (!q) { closeBox(); return; }
+    debounceTimer = setTimeout(function() { fetchSuggestions(q); }, 200);
+  });
+
+  input.addEventListener('keydown', function(ev) {
+    if (box.hidden) return;
+    if (ev.key === 'ArrowDown') {
+      ev.preventDefault();
+      activeIndex = Math.min(activeIndex + 1, items.length - 1);
+      updateActive();
+    } else if (ev.key === 'ArrowUp') {
+      ev.preventDefault();
+      activeIndex = Math.max(activeIndex - 1, -1);
+      updateActive();
+    } else if (ev.key === 'Enter') {
+      if (activeIndex >= 0 && items[activeIndex]) {
+        ev.preventDefault();
+        window.location.href = items[activeIndex].href;
+      }
+    } else if (ev.key === 'Escape') {
+      closeBox();
+      input.focus();
+    }
+  });
+
+  document.addEventListener('click', function(ev) {
+    if (!input.contains(ev.target) && !box.contains(ev.target)) {
+      closeBox();
+    }
+  });
+})();
+"""
 
 
 def avatar(photo_url: str | None) -> str:

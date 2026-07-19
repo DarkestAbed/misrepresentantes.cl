@@ -16,6 +16,7 @@ from misrepresentantes.pages.components import (
     group_section,
     page,
     representative_card,
+    search_autocomplete_script,
     search_input,
     suggestion_link,
 )
@@ -54,7 +55,7 @@ def home() -> str:
         f"{search_input()}"
         "<div id='suggestions' class='suggestions'></div>"
     )
-    return HTMLResponse(page("Mis Representantes", body))
+    return HTMLResponse(page("Mis Representantes", body, search_autocomplete_script()))
 
 
 @router.get("/comuna/buscar", response_class=HTMLResponse)
@@ -69,7 +70,9 @@ def search_commune_page(q: str, session: Session = Depends(get_session)) -> str:
             f"<p>No hay resultados para <strong>{escape(q)}</strong>.</p>"
             f"{search_input()}"
         )
-        return HTMLResponse(page("Comuna no encontrada - Mis Representantes", body))
+        return HTMLResponse(
+            page("Comuna no encontrada - Mis Representantes", body, search_autocomplete_script())
+        )
 
     if len(communes) == 1:
         return RedirectResponse(url=f"/comuna/{communes[0].slug}", status_code=302)
@@ -79,8 +82,9 @@ def search_commune_page(q: str, session: Session = Depends(get_session)) -> str:
         f"<h1>Resultados para {escape(q)}</h1>"
         f"<p>Selecciona una comuna:</p>"
         f"<div class='suggestions'>{suggestions_html}</div>"
+        f"{search_input()}"
     )
-    return HTMLResponse(page("Resultados - Mis Representantes", body))
+    return HTMLResponse(page("Resultados - Mis Representantes", body, search_autocomplete_script()))
 
 
 @router.get("/comuna/{slug}", response_class=HTMLResponse)
@@ -111,7 +115,9 @@ def commune_detail(slug: str, session: Session = Depends(get_session)) -> str:
             "<p class='empty'>No hay representantes registrados para esta comuna.</p>"
             f"{search_input()}"
         )
-        return HTMLResponse(page(f"{commune.name} - Mis Representantes", body))
+        return HTMLResponse(
+            page(f"{commune.name} - Mis Representantes", body, search_autocomplete_script())
+        )
 
     groups: list[tuple[str, set[str]]] = [
         ("Comuna: alcalde y concejales", {"ALCALDE", "CONCEJAL"}),
@@ -168,4 +174,6 @@ def commune_detail(slug: str, session: Session = Depends(get_session)) -> str:
         f"<h1>Representantes de {escape(commune.name)}</h1>"
         f"{search_input()}" + "<div class='results'>" + "".join(group_sections) + "</div>"
     )
-    return HTMLResponse(page(f"{commune.name} - Mis Representantes", body))
+    return HTMLResponse(
+        page(f"{commune.name} - Mis Representantes", body, search_autocomplete_script())
+    )

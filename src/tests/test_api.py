@@ -47,3 +47,10 @@ def test_rate_limiting(seeded_client: TestClient) -> None:
     for _ in range(10):
         response = seeded_client.get("/api/comunas/santiago/representantes")
         assert response.status_code == 200
+
+
+def test_search_communes_rate_limited(seeded_client: TestClient) -> None:
+    # Same high-limit override applies to /api/comunas.
+    for _ in range(10):
+        response = seeded_client.get("/api/comunas?q=san")
+        assert response.status_code == 200
