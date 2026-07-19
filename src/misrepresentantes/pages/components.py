@@ -68,7 +68,7 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
   margin-bottom: 1rem;
 }
 input[type="text"] {
-  flex: 1;
+  width: 100%;
   font: inherit;
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--border);
