@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import secrets
 from enum import StrEnum
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,10 +16,14 @@ class Env(StrEnum):
     PRODUCTION = "production"
 
 
+_PRODUCTION_SECRET_MIN_LEN = 32
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
+        env_prefix="APP_",
         case_sensitive=False,
         extra="ignore",
     )
@@ -28,7 +33,21 @@ class Settings(BaseSettings):
     env: Env = Env.LOCAL
     rate_limit_per_minute: int = Field(default=30, ge=1)
 
+    @field_validator("app_secret", mode="after")
+    @classmethod
+    def _enforce_strong_secret(cls, value: str, info) -> str:
+        env = info.data.get("env")
+        if env in (Env.STAGING, Env.PRODUCTION) and len(value) < _PRODUCTION_SECRET_MIN_LEN:
+            raise ValueError(
+                f"APP_SECRET must be at least {_PRODUCTION_SECRET_MIN_LEN} characters in {env}"
+            )
+        return value
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     return Settings()  # type: ignore[call-arg]
+
+
+def generate_secret() -> str:
+    return secrets.token_urlsafe(32)

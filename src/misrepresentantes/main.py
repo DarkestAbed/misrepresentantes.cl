@@ -3,20 +3,48 @@
 from __future__ import annotations
 
 from fastapi import FastAPI
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
 
 from misrepresentantes.api.health import router as health_router
 from misrepresentantes.api.representatives import router as representatives_router
+from misrepresentantes.config import Env, Settings, get_settings
 from misrepresentantes.pages import home
 
 
-def create_app() -> FastAPI:
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
+        return response
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    s = settings or get_settings()
+    is_production = s.env == Env.PRODUCTION
+
     app = FastAPI(
         title="Mis Representantes",
         description="Plataforma informativa de representantes electos en Chile",
         version="0.1.0",
-        docs_url="/docs",
-        openapi_url="/openapi.json",
+        docs_url=None if is_production else "/docs",
+        openapi_url=None if is_production else "/openapi.json",
     )
+
+    app.add_middleware(SecurityHeadersMiddleware)
+
+    if is_production:
+        app.add_middleware(
+            TrustedHostMiddleware,
+            allowed_hosts=[
+                "misrepresentantes.cl",
+                "*.misrepresentantes.cl",
+                "*.up.railway.app",
+            ],
+        )
 
     app.include_router(health_router)
     app.include_router(representatives_router, prefix="/api")

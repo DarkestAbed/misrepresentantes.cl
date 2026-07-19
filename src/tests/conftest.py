@@ -18,6 +18,7 @@ from misrepresentantes.seed.generator import run as run_seed
 
 def _test_settings() -> Settings:
     return Settings(
+        _env_file=None,
         database_url="sqlite:///:memory:",
         app_secret="test-secret",
         env="local",
@@ -53,7 +54,7 @@ def seeded_engine() -> Generator[Engine]:
     SQLModel.metadata.create_all(engine)
     settings = _test_settings()
     settings.database_url = "sqlite:///:memory:"
-    run_seed(settings, force=True, engine=engine)
+    run_seed(settings, engine=engine)
     yield engine
     engine.dispose()
 

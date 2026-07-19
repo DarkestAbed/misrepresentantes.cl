@@ -43,12 +43,13 @@ def test_seed_determinism() -> None:
     from misrepresentantes.config import Settings
 
     settings = Settings(
+        _env_file=None,
         database_url="sqlite:///:memory:",
         app_secret="test-secret",
         env="local",
     )
-    counts1 = run_seed(settings, force=True, engine=engine1)
-    counts2 = run_seed(settings, force=True, engine=engine2)
+    counts1 = run_seed(settings, engine=engine1)
+    counts2 = run_seed(settings, engine=engine2)
 
     assert counts1 == counts2
     expected_reps = 6 * len(COMMUNES)
@@ -56,3 +57,20 @@ def test_seed_determinism() -> None:
 
     engine1.dispose()
     engine2.dispose()
+
+
+def test_seed_blocked_in_production() -> None:
+    from misrepresentantes.config import Settings
+
+    settings = Settings(
+        _env_file=None,
+        database_url="sqlite:///:memory:",
+        app_secret="production-secret-must-be-at-least-32-characters",
+        env="production",
+    )
+    try:
+        run_seed(settings)
+    except RuntimeError as exc:
+        assert "only allowed in local" in str(exc)
+    else:
+        raise AssertionError("Expected RuntimeError for production seed")

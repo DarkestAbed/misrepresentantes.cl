@@ -254,19 +254,18 @@ def run(
     settings: Settings | None = None, force: bool = False, engine: Engine | None = None
 ) -> dict[str, int]:
     s = settings or get_settings()
-    if s.env != Env.LOCAL and not force:
+    if s.env != Env.LOCAL:
         raise RuntimeError("Seeding is only allowed in local environment")
+    if force:
+        raise RuntimeError("force=True is not allowed")
 
     engine = engine or make_engine(s)
     rng = random.Random(42)
 
     with Session(engine) as session:
-        if not force and _already_seeded(session):
+        if _already_seeded(session):
             logger.info("Seed version %s already applied; skipping.", SEED_VERSION)
             return {}
-
-        if force:
-            _wipe_data(session)
 
         region_ids = _seed_regions(session)
         province_ids = _seed_provinces(session, region_ids)

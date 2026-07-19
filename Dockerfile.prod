@@ -24,9 +24,11 @@ COPY alembic.ini ./
 # Install project
 RUN uv sync --no-group dev
 
-# Run migrations before starting
-RUN mkdir -p /data
+# Create non-root user and data directory
+RUN groupadd -r app && useradd -r -g app app && mkdir -p /data && chown -R app:app /data /srv
 
 EXPOSE 8000
+
+USER app
 
 CMD ["sh", "-c", "uv run alembic upgrade head && uv run uvicorn misrepresentantes.main:app --host 0.0.0.0 --port 8000"]
