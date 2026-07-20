@@ -44,19 +44,29 @@ header.site .inner {
   max-width: 900px;
   margin: 0 auto;
   display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+header.site .brand {
+  flex: 0 0 95%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
 }
 header.site a.logo {
   color: var(--fg);
   text-decoration: none;
   font-weight: 700;
   font-size: 1.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 header.site .tagline {
   color: var(--fg-2);
   font-size: 0.9rem;
-  flex: 1;
 }
 .theme-toggle {
   background: transparent;
@@ -67,6 +77,7 @@ header.site .tagline {
   cursor: pointer;
   font-size: 0.9rem;
   line-height: 1;
+  flex-shrink: 0;
 }
 .theme-toggle:hover {
   border-color: var(--accent);
@@ -214,6 +225,7 @@ body.has-js .accordion-panel.open {
   display: flex;
   gap: 1rem;
   align-items: flex-start;
+  min-width: 0;
 }
 .rep-avatar {
   width: 64px;
@@ -234,7 +246,12 @@ body.has-js .accordion-panel.open {
   height: 100%;
   object-fit: cover;
 }
-.rep-body { flex: 1; }
+.rep-body {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
 .rep-name {
   font-weight: 600;
   font-size: 1.1rem;
@@ -256,6 +273,10 @@ body.has-js .accordion-panel.open {
 .rep-email {
   font-size: 0.9rem;
   margin-bottom: 0.5rem;
+}
+.rep-email a {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 .rep-social {
   display: flex;
@@ -283,6 +304,7 @@ body.has-js .accordion-panel.open {
 .group-cards {
   display: grid;
   gap: 1rem;
+  min-width: 0;
 }
 footer.site {
   border-top: 1px solid var(--border);
@@ -297,9 +319,9 @@ footer.site .inner {
 }
 @media (max-width: 600px) {
   .container { padding: 1rem; }
-  header.site .inner { flex-direction: column; gap: 0.25rem; }
   .rep-card { gap: 0.75rem; }
   .rep-avatar { width: 48px; height: 48px; }
+  header.site .brand { flex: 1 1 auto; }
 }
 """
 
@@ -360,8 +382,10 @@ def page(title: str, body_html: str, extra_scripts: str = "") -> str:
         "</head>"
         "<body>"
         "<header class='site'><div class='inner'>"
+        "<div class='brand'>"
         "<a href='/' class='logo'>Mis Representantes</a>"
         "<span class='tagline'>Información pública de representantes electos en Chile</span>"
+        "</div>"
         "<button id='theme-toggle' class='theme-toggle' type='button' aria-label='Cambiar tema'>☾</button>"
         "</div></header>"
         f"<main class='container'>{body_html}</main>"
