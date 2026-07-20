@@ -17,7 +17,7 @@ else
 fi
 
 echo "Running migrations..."
-uv run alembic upgrade head
+uv run --no-group dev alembic upgrade head
 
 echo "Starting server..."
-exec uv run uvicorn misrepresentantes.main:app --host 0.0.0.0 --port 8000 "$@"
+exec uv run --no-group dev uvicorn misrepresentantes.main:app --host 0.0.0.0 --port 8000 "$@"

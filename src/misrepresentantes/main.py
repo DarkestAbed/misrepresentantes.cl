@@ -42,7 +42,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             allowed_hosts=[
                 "misrepresentantes.cl",
                 "*.misrepresentantes.cl",
+                "*.railway.app",
                 "*.up.railway.app",
+                "healthcheck.railway.app",
             ],
         )
 
