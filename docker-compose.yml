@@ -21,15 +21,12 @@ services:
       - .env
     environment:
       DATABASE_URL: sqlite:////data/misrepresentantes.db
-      APP_ENV: local
+      ENV: local
     ports:
       - "8000:8000"
     volumes:
       - sqlite_data:/data
       - ./src:/srv/src:ro
-    command: >
-      sh -c "uv run --no-group dev alembic upgrade head &&
-             uv run --no-group dev uvicorn misrepresentantes.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /srv/src"
 
 volumes:
   sqlite_data:

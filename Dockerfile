@@ -16,14 +16,21 @@ COPY pyproject.toml uv.lock ./
 # Install dependencies
 RUN uv sync --no-group dev --no-install-project
 
-# Copy source code
+# Copy source code and seed database
 COPY src ./src
 COPY alembic ./alembic
 COPY alembic.ini ./
+COPY misrepresentantes.db /srv/misrepresentantes.db
 
 # Install project
 RUN uv sync --no-group dev
 
+# Copy entrypoint and ensure /data exists
+COPY scripts/entrypoint.sh /srv/entrypoint.sh
+RUN chmod +x /srv/entrypoint.sh
+RUN mkdir -p /data
+
 EXPOSE 8000
 
-CMD ["uv", "run", "uvicorn", "misrepresentantes.main:app", "--host", "0.0.0.0", "--port", "8000"]
+ENTRYPOINT ["/srv/entrypoint.sh"]
+CMD ["--reload", "--reload-dir", "/srv/src"]

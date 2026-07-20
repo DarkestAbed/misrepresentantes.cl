@@ -16,13 +16,18 @@ COPY pyproject.toml uv.lock ./
 # Install dependencies
 RUN uv sync --no-group dev --no-install-project
 
-# Copy source code
+# Copy source code and seed database
 COPY src ./src
 COPY alembic ./alembic
 COPY alembic.ini ./
+COPY misrepresentantes.db /srv/misrepresentantes.db
 
 # Install project
 RUN uv sync --no-group dev
+
+# Copy entrypoint before switching to non-root user
+COPY scripts/entrypoint.sh /srv/entrypoint.sh
+RUN chmod +x /srv/entrypoint.sh
 
 # Create non-root user and data directory
 RUN groupadd -r app && useradd -r -g app app && mkdir -p /data && chown -R app:app /data /srv
@@ -31,4 +36,4 @@ EXPOSE 8000
 
 USER app
 
-CMD ["sh", "-c", "uv run alembic upgrade head && uv run uvicorn misrepresentantes.main:app --host 0.0.0.0 --port 8000"]
+ENTRYPOINT ["/srv/entrypoint.sh"]

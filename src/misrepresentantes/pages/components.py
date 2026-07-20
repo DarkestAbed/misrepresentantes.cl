@@ -129,6 +129,44 @@ button:hover { background: var(--accent-hover); }
   border-color: var(--accent);
   color: var(--accent);
 }
+.accordion-trigger {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.75rem 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.accordion-trigger:hover {
+  background: rgba(74, 163, 255, 0.1);
+}
+.accordion-trigger::before {
+  content: "▶";
+  display: inline-block;
+  margin-right: 0.6rem;
+  font-size: 0.85rem;
+  transition: transform 0.2s;
+  color: var(--fg-3);
+}
+.accordion-trigger[aria-expanded="true"]::before {
+  transform: rotate(90deg);
+}
+.accordion-panel {
+  display: block;
+}
+body.has-js .accordion-panel {
+  display: none;
+}
+body.has-js .accordion-panel.open {
+  display: block;
+}
 .search-wrap {
   position: relative;
   flex: 1;
@@ -232,16 +270,15 @@ button:hover { background: var(--accent-hover); }
 .group {
   border: 2px solid var(--border);
   border-radius: 8px;
-  padding: 1rem 1.25rem 0.25rem 1.25rem;
+  padding: 0.75rem 1.25rem 1rem 1.25rem;
   margin-bottom: 1.5rem;
   background: var(--bg);
 }
 .group h2 {
+  margin: 0;
+  padding: 0;
   font-size: 1.15rem;
   color: var(--fg);
-  margin-bottom: 1rem;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 0.5rem;
 }
 .group-cards {
   display: grid;
@@ -467,6 +504,35 @@ def search_autocomplete_script() -> str:
 """
 
 
+def accordion_script() -> str:
+    return """
+(function() {
+  document.body.classList.add('has-js');
+  const triggers = document.querySelectorAll('.accordion-trigger');
+
+  triggers.forEach(function(trigger) {
+    const panelId = trigger.getAttribute('aria-controls');
+    const panel = panelId ? document.getElementById(panelId) : null;
+    if (!panel) return;
+
+    trigger.setAttribute('aria-expanded', 'false');
+    panel.classList.remove('open');
+
+    trigger.addEventListener('click', function() {
+      const isOpen = panel.classList.contains('open');
+      if (isOpen) {
+        panel.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+      } else {
+        panel.classList.add('open');
+        trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+})();
+"""
+
+
 def avatar(photo_url: str | None) -> str:
     if photo_url:
         return (
@@ -509,11 +575,19 @@ def representative_card(
     )
 
 
-def group_section(title: str, cards_html: str) -> str:
+def group_section(title: str, cards_html: str, group_id: str) -> str:
     return (
         f"<section class='group'>"
-        f"<h2>{escape(title)}</h2>"
+        f"<h2>"
+        f"<button type='button' class='accordion-trigger' aria-expanded='false' "
+        f"aria-controls='panel-{escape(group_id)}' id='trigger-{escape(group_id)}'>"
+        f"{escape(title)}"
+        f"</button>"
+        f"</h2>"
+        f"<div id='panel-{escape(group_id)}' class='accordion-panel' role='region' "
+        f"aria-labelledby='trigger-{escape(group_id)}'>"
         f"<div class='group-cards'>{cards_html}</div>"
+        f"</div>"
         "</section>"
     )
 

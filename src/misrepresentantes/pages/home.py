@@ -13,6 +13,7 @@ from sqlmodel import select
 from misrepresentantes.db import get_session
 from misrepresentantes.models import Commune, Province, Representative
 from misrepresentantes.pages.components import (
+    accordion_script,
     group_section,
     page,
     representative_card,
@@ -119,14 +120,14 @@ def commune_detail(slug: str, session: Session = Depends(get_session)) -> str:
             page(f"{commune.name} - Mis Representantes", body, search_autocomplete_script())
         )
 
-    groups: list[tuple[str, set[str]]] = [
-        ("Comuna: alcalde y concejales", {"ALCALDE", "CONCEJAL"}),
-        ("Región: gobernador y consejeros regionales", {"GOBERNADOR", "CORE"}),
-        ("Diputados y diputadas", {"DIPUTADO"}),
-        ("Senadoras y senadores", {"SENADOR"}),
+    groups: list[tuple[str, str, set[str]]] = [
+        ("Comuna: alcalde y concejales", "comuna", {"ALCALDE", "CONCEJAL"}),
+        ("Región: gobernador y consejeros regionales", "region", {"GOBERNADOR", "CORE"}),
+        ("Diputados y diputadas", "diputados", {"DIPUTADO"}),
+        ("Senadoras y senadores", "senadores", {"SENADOR"}),
     ]
 
-    group_cards: dict[str, list[str]] = {title: [] for title, _ in groups}
+    group_cards: dict[str, list[str]] = {title: [] for title, _, _ in groups}
     for rep in reps:
         term = rep.terms[0] if rep.terms else None
         term_text = (
@@ -155,25 +156,28 @@ def commune_detail(slug: str, session: Session = Depends(get_session)) -> str:
             photo_url=rep.photo_url,
             social_links=social_links,
         )
-        for title, codes in groups:
+        for title, _group_id, codes in groups:
             if rep.office.code in codes:
                 group_cards[title].append(card)
                 break
 
     group_sections = []
-    for title, _ in groups:
+    for title, group_id, _ in groups:
         cards = group_cards[title]
         if cards:
-            group_sections.append(group_section(title, "".join(cards)))
+            group_sections.append(group_section(title, "".join(cards), group_id))
         else:
             group_sections.append(
-                group_section(title, "<p class='empty'>Sin representantes en este grupo.</p>")
+                group_section(
+                    title,
+                    "<p class='empty'>Sin representantes en este grupo.</p>",
+                    group_id,
+                )
             )
 
     body = (
         f"<h1>Representantes de {escape(commune.name)}</h1>"
         f"{search_input()}" + "<div class='results'>" + "".join(group_sections) + "</div>"
     )
-    return HTMLResponse(
-        page(f"{commune.name} - Mis Representantes", body, search_autocomplete_script())
-    )
+    scripts = f"{search_autocomplete_script()} {accordion_script()}"
+    return HTMLResponse(page(f"{commune.name} - Mis Representantes", body, scripts))

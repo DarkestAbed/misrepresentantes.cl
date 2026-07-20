@@ -43,3 +43,27 @@ def test_commune_detail_page_not_found(seeded_client: TestClient) -> None:
     response = seeded_client.get("/comuna/noexiste")
     assert response.status_code == 404
     assert "Comuna no encontrada" in response.text
+
+
+def test_commune_detail_page_accordion(seeded_client: TestClient) -> None:
+    response = seeded_client.get("/comuna/santiago")
+    assert response.status_code == 200
+    text = response.text
+
+    expected_groups = [
+        ("Comuna: alcalde y concejales", "comuna"),
+        ("Región: gobernador y consejeros regionales", "region"),
+        ("Diputados y diputadas", "diputados"),
+        ("Senadoras y senadores", "senadores"),
+    ]
+
+    for title, group_id in expected_groups:
+        assert f"id='trigger-{group_id}'" in text
+        assert f"aria-controls='panel-{group_id}'" in text
+        assert f"id='panel-{group_id}'" in text
+        assert title in text
+
+    assert "class='accordion-trigger'" in text
+    assert "class='accordion-panel'" in text
+    assert "aria-expanded='false'" in text
+    assert "document.body.classList.add('has-js')" in text
