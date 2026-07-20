@@ -170,13 +170,16 @@ ENV=production
 APP_SECRET=<secreto-robusto-de-al-menos-32-caracteres>
 DATABASE_URL=sqlite:////data/misrepresentantes.db
 RATE_LIMIT_PER_MINUTE=30
+PORT=8000
 ```
 
 `ENV=production` produce los siguientes efectos:
 
 - Se ocultan los endpoints `/docs` y `/openapi.json`.
-- Se activa `TrustedHostMiddleware`, permitiendo únicamente los hosts `misrepresentantes.cl`, `*.misrepresentantes.cl` y `*.up.railway.app`.
+- Se activa `TrustedHostMiddleware`, permitiendo los hosts `misrepresentantes.cl`, `*.misrepresentantes.cl`, `*.railway.app`, `*.up.railway.app` y `healthcheck.railway.app`.
 - Se exige que `APP_SECRET` tenga al menos 32 caracteres.
+
+`PORT=8000` es obligatorio. Railway utiliza esta variable para dirigir el tráfico entrante y para el healthcheck. La aplicación expone internamente el puerto 8000; si `PORT` tiene otro valor o no está configurada, el healthcheck falla con "service unavailable" aunque el contenedor haya iniciado correctamente.
 
 ### Volumen persistente en Railway
 
