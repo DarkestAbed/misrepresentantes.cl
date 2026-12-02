@@ -199,3 +199,54 @@ def test_parse_socials_drops_unusable_links() -> None:
 )
 def test_region_label(name: str, expected: str) -> None:
     assert region_label(name) == expected
+
+
+def test_committed_database_is_ready_to_ship() -> None:
+    """The DB baked into the image matches the code's migrations and dataset.
+
+    Fails when the CSVs or models changed without `uv run load-data`; the
+    production Docker build runs the same check.
+    """
+    from misrepresentantes.ingest.verify import verify
+
+    root = Path(__file__).resolve().parents[2]
+    engine = create_engine(f"sqlite:///file:{root / 'misrepresentantes.db'}?mode=ro&uri=true")
+    try:
+        assert verify(engine, root / "alembic.ini") == []
+    finally:
+        engine.dispose()
+
+
+def test_verify_reports_stale_database(seeded_engine: Engine) -> None:
+    """verify() rejects a DB behind on migrations or holding another dataset."""
+    from sqlalchemy import text
+
+    from misrepresentantes.ingest.verify import verify
+
+    root = Path(__file__).resolve().parents[2]
+    with Session(seeded_engine) as session:
+        session.execute(text("CREATE TABLE alembic_version (version_num VARCHAR(32))"))
+        session.execute(text("INSERT INTO alembic_version VALUES ('100f0b15531d')"))
+        release = session.scalar(select(DataRelease))
+        assert release is not None
+        release.version = "000000000000"
+        session.commit()
+
+    problems = verify(seeded_engine, root / "alembic.ini")
+    assert len(problems) == 2
+    assert "migration 100f0b15531d" in problems[0]
+    assert "000000000000" in problems[1]
+
+
+def test_loader_code_is_part_of_the_dataset_version(tmp_path: Path) -> None:
+    from misrepresentantes.ingest import loader
+
+    before = loader.dataset_version()
+    changed = tmp_path / "reference.py"
+    changed.write_text(loader._LOADER_SOURCES[1].read_text() + "\n# changed\n")
+    original = loader._LOADER_SOURCES
+    loader._LOADER_SOURCES = (original[0], changed)
+    try:
+        assert loader.dataset_version() != before
+    finally:
+        loader._LOADER_SOURCES = original

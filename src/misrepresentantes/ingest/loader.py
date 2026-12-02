@@ -151,6 +151,21 @@ def data_version(*paths: Path) -> str:
     return digest.hexdigest()[:12]
 
 
+# Code that shapes the loaded rows (corrections, labels, seat rules): a change
+# to it changes the dataset even when the CSVs do not.
+_LOADER_SOURCES = (
+    Path(__file__),
+    Path(__file__).with_name("reference.py"),
+)
+
+
+def dataset_version(
+    geography_path: Path = GEOGRAPHY_CSV, officials_path: Path = OFFICIALS_CSV
+) -> str:
+    """Fingerprint of everything that determines the loaded data."""
+    return data_version(geography_path, officials_path, *_LOADER_SOURCES)
+
+
 def _merge_duplicates(rows: list[dict[str, str]]) -> list[_Official]:
     by_id = {r["source_id"]: _Official(r, parse_socials(r["socials"])) for r in rows}
     for drop_id, keep_id in DUPLICATE_ROWS.items():
@@ -435,7 +450,7 @@ def run(
     geography = read_csv(geography_path)
     officials = read_csv(officials_path)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    version = data_version(geography_path, officials_path)
+    version = dataset_version(geography_path, officials_path)
 
     engine = engine or make_engine(s)
     with Session(engine) as session:

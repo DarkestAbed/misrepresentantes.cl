@@ -27,7 +27,8 @@ Plataforma informativa pública para consultar los representantes electos actual
 │   └── config.py              # Configuración
 ├── src/tests/                 # Tests pytest
 ├── alembic/                   # Migraciones
-├── scripts/                   # Scrapers, geografía y entrypoint Docker
+├── scripts/                   # Scrapers, geografía y entrypoint de Docker Compose
+├── docs/                      # Diseño del servicio en Railway
 ├── Dockerfile                 # Desarrollo con hot-reload
 ├── Dockerfile.prod            # Producción (Railway)
 ├── docker-compose.yml         # Desarrollo local
@@ -110,34 +111,17 @@ uv run alembic upgrade head
 
 ## Despliegue
 
-El proyecto está configurado para desplegarse en Railway usando `Dockerfile.prod`.
+El sitio corre en Railway como un **servicio web sin estado** (`railway.json` + `Dockerfile.prod`). La base de datos viaja dentro de la imagen y se abre en modo solo lectura: sin volumen ni migraciones al arrancar, lo que permite réplicas y despliegues sin caída. El build falla si la base no corresponde a los datos y migraciones del código (`uv run verify-data`).
 
-### Base de datos empaquetada en la imagen
-
-El archivo `misrepresentantes.db` puede (y debe) versionarse en Git. `Dockerfile.prod` lo copia dentro de la imagen, por lo que Railway puede desplegar y mostrar los datos de ejemplo inmediatamente sin depender de un volumen externo.
-
-### Variables de entorno en producción
-
-Configura al menos estas variables en Railway:
+Variables en Railway:
 
 ```
 ENV=production
 APP_SECRET=<secreto-robusto-de-al-menos-32-caracteres>
-DATABASE_URL=sqlite:////data/misrepresentantes.db
 RATE_LIMIT_PER_MINUTE=30
 PORT=8000
 ```
 
-`ENV=production` oculta `/docs` y `/openapi.json`, activa `TrustedHostMiddleware`, y fuerza un `APP_SECRET` de al menos 32 caracteres.
+No definas `DATABASE_URL` en Railway: la imagen trae el valor correcto.
 
-`PORT=8000` es obligatorio: Railway utiliza esta variable para determinar el puerto al que dirige el tráfico y al que apunta el healthcheck. El `entrypoint.sh` arranca uvicorn en `--port "${PORT:-8000}"`, así que el valor debe coincidir con el puerto expuesto en la imagen; sin esta variable, el healthcheck falla con "service unavailable".
-
-### Volumen persistente en Railway (opcional)
-
-Si deseas que la base de datos persista entre reinicios de contenedor (por ejemplo, para datos reales ingresados manualmente), monta un volumen persistente de Railway en `/data`.
-
-El `entrypoint.sh` se encarga de la inicialización:
-
-- Si `/data/misrepresentantes.db` ya existe en el volumen, lo utiliza.
-- Si no existe, copia la base de datos empaquetada desde la imagen (`/srv/misrepresentantes.db`) al volumen.
-- Luego ejecuta `alembic upgrade head` y arranca el servidor.
+Diseño, decisiones y pasos manuales en el panel: [`docs/diseno-servicio-railway.md`](docs/diseno-servicio-railway.md). Guía de despliegue: [`DEVELOPMENT.md`](DEVELOPMENT.md#despliegue-en-producción-railway).
