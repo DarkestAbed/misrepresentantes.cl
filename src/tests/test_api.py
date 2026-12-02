@@ -143,3 +143,24 @@ def test_sweep_drops_idle_ips() -> None:
     _sweep(now=130.0)
     assert set(_store) == {"active"}
     _store.clear()
+
+
+def test_production_accepts_only_allowed_hosts() -> None:
+    from misrepresentantes.config import Settings
+    from misrepresentantes.main import create_app
+
+    settings = Settings(
+        _env_file=None,
+        database_url="sqlite:///:memory:",
+        app_secret="production-secret-must-be-at-least-32-characters",
+        env="production",
+        allowed_hosts="misrepresentantes.politech.lat, *.up.railway.app",
+    )
+    assert settings.allowed_host_list == ["misrepresentantes.politech.lat", "*.up.railway.app"]
+    client = TestClient(create_app(settings))
+    # The home page needs no database, so it isolates the host check.
+    assert client.get("/", headers={"host": "misrepresentantes.politech.lat"}).status_code == 200
+    assert client.get("/", headers={"host": "web-x.up.railway.app"}).status_code == 200
+    response = client.get("/", headers={"host": "evil.example.com"})
+    assert response.status_code == 400
+    assert response.text == "Invalid host header"

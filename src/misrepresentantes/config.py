@@ -36,6 +36,16 @@ class Settings(BaseSettings):
     # peer. Never point this at X-Forwarded-For on Railway: the edge passes the
     # client's own value through, so it can be spoofed.
     client_ip_header: str = ""
+    # Host headers accepted in staging/production (comma-separated; a leading
+    # "*." allows subdomains). Requests for any other host get 400.
+    allowed_hosts: str = (
+        "misrepresentantes.cl,*.misrepresentantes.cl,*.railway.app,*.up.railway.app,"
+        "healthcheck.railway.app"
+    )
+
+    @property
+    def allowed_host_list(self) -> list[str]:
+        return [h.strip() for h in self.allowed_hosts.split(",") if h.strip()]
 
     @field_validator("app_secret", mode="after")
     @classmethod

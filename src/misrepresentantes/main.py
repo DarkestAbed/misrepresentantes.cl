@@ -43,16 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(SecurityHeadersMiddleware)
 
     if is_production:
-        app.add_middleware(
-            TrustedHostMiddleware,
-            allowed_hosts=[
-                "misrepresentantes.cl",
-                "*.misrepresentantes.cl",
-                "*.railway.app",
-                "*.up.railway.app",
-                "healthcheck.railway.app",
-            ],
-        )
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=s.allowed_host_list)
 
     app.include_router(health_router)
     app.include_router(representatives_router, prefix="/api")

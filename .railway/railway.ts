@@ -26,6 +26,7 @@ export default defineRailway(() => {
       restartPolicyMaxRetries: 10,
     },
     replicas: 1,
+    domains: ["misrepresentantes.politech.lat"],
     env: {
       ENV: "production",
       PORT: "8000",
@@ -33,6 +34,10 @@ export default defineRailway(() => {
       // Railway's edge sets X-Real-IP to the client address on every request.
       // X-Forwarded-For is passed through from the client and can be spoofed.
       CLIENT_IP_HEADER: "X-Real-IP",
+      // Hosts the app answers for; anything else gets "Invalid host header".
+      // healthcheck.railway.app is the Host of Railway's deploy healthcheck.
+      ALLOWED_HOSTS:
+        "misrepresentantes.politech.lat,*.up.railway.app,healthcheck.railway.app",
       // Set once with `railway variable set` (never committed). Do NOT use
       // ctx.randomString(): it is a hash of the environment name and label,
       // so anyone with the source can recompute it.
