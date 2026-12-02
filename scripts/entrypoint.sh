@@ -20,4 +20,4 @@ echo "Running migrations..."
 uv run --no-group dev alembic upgrade head
 
 echo "Starting server..."
-exec uv run --no-group dev uvicorn misrepresentantes.main:app --host 0.0.0.0 --port 8000 "$@"
+exec uv run --no-group dev uvicorn misrepresentantes.main:app --host 0.0.0.0 --port "${PORT:-8000}" "$@"

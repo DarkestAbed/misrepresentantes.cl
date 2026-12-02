@@ -397,10 +397,6 @@ def page(title: str, body_html: str, extra_scripts: str = "") -> str:
     )
 
 
-def card(html: str) -> str:
-    return f"<section class='card'>{html}</section>"
-
-
 def search_input() -> str:
     return (
         "<form class='search-form' method='get' action='/comuna/buscar'>"

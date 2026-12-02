@@ -139,7 +139,7 @@ PORT=8000
 
 `ENV=production` oculta `/docs` y `/openapi.json`, activa `TrustedHostMiddleware`, y fuerza un `APP_SECRET` de al menos 32 caracteres.
 
-`PORT=8000` es obligatorio: Railway utiliza esta variable para determinar el puerto al que dirige el tráfico y al que apunta el healthcheck. La aplicación expone el puerto 8000 internamente; sin esta variable, el healthcheck falla con "service unavailable".
+`PORT=8000` es obligatorio: Railway utiliza esta variable para determinar el puerto al que dirige el tráfico y al que apunta el healthcheck. El `entrypoint.sh` arranca uvicorn en `--port "${PORT:-8000}"`, así que el valor debe coincidir con el puerto expuesto en la imagen; sin esta variable, el healthcheck falla con "service unavailable".
 
 ### Volumen persistente en Railway (opcional)
 

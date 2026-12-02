@@ -150,6 +150,14 @@ PARTIES: list[dict[str, str | None]] = [
     {"name": "Unión Demócrata Independiente", "abbreviation": "UDI", "color_hex": "#00008B", "spectrum": "derecha"},
     {"name": "Partido Republicano", "abbreviation": "PRCh", "color_hex": "#1E90FF", "spectrum": "ultraderecha"},
     {"name": "Partido Nacional Libertario", "abbreviation": "PNL", "color_hex": "#4B0082", "spectrum": "ultraderecha"},
+    # Parties added in 2024 (new since the seed was first written)
+    {"name": "Demócratas", "abbreviation": "PDC", "color_hex": "#8B4513", "spectrum": "centro"},
+    {"name": "Partido Social Cristiano", "abbreviation": "PSC", "color_hex": "#800000", "spectrum": "centroderecha"},
+    {"name": "Partido de la Gente", "abbreviation": "PDG", "color_hex": "#FF8C00", "spectrum": "centro"},
+    {"name": "Partido Acción Humanista", "abbreviation": "AH", "color_hex": "#2E8B57", "spectrum": "izquierda"},
+    {"name": "Partido Popular", "abbreviation": "POP", "color_hex": "#4169E1", "spectrum": "izquierda"},
+    {"name": "Igualdad", "abbreviation": "IG", "color_hex": "#708090", "spectrum": "izquierda"},
+    {"name": "Radical Social Demócrata", "abbreviation": "RSD", "color_hex": "#A0522D", "spectrum": "centroizquierda"},
 ]
 
 FIRST_NAMES: list[str] = [
@@ -169,8 +177,6 @@ LAST_NAMES: list[str] = [
     "Cortés", "Sandoval", "Miranda", "Riquelme", "Olivares", "Peña", "Orellana", "Cáceres",
     "Vásquez", "Escobar", "Yáñez", "Medina", "Herrera", "Pizarro", "Toledo", "Salazar",
 ]
-
-SOCIAL_PLATFORMS: list[str] = ["x", "instagram", "facebook", "linkedin", "website"]
 
 JURISDICTIONS: dict[str, list[str]] = {
     "ALCALDE": ["Municipio"],

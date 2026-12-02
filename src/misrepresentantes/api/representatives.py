@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import unicodedata
+import time
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session, selectinload
@@ -11,15 +11,17 @@ from sqlmodel import select
 from misrepresentantes.config import get_settings
 from misrepresentantes.db import get_session
 from misrepresentantes.models import Commune, Representative
-from misrepresentantes.schemas import CommuneOut, PartyOut, RepresentativeOut
+from misrepresentantes.schemas import (
+    CommuneOut,
+    OfficeOut,
+    PartyOut,
+    RepresentativeOut,
+    SocialOut,
+    TermOut,
+)
+from misrepresentantes.search import find_communes
 
 router = APIRouter(tags=["representatives"])
-
-
-def _normalize(text: str) -> str:
-    return "".join(
-        c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)
-    ).lower()
 
 
 def _request_ip(request: Request) -> str:
@@ -37,28 +39,26 @@ def _rate_limit(request: Request) -> None:
     settings = get_settings()
     limit = settings.rate_limit_per_minute
     ip = _request_ip(request)
-    import time
-
     now = time.time()
     window = _store.setdefault(ip, [])
     window[:] = [t for t in window if now - t < 60]
     if len(window) >= limit:
-        raise HTTPException(status_code=429, detail="Demasiadas solicitudes. Intente más tarde.")
+        raise HTTPException(
+            status_code=429,
+            detail="Demasiadas solicitudes. Intente más tarde.",
+            headers={"Retry-After": "60"},
+        )
     window.append(now)
 
 
 @router.get("/comunas", response_model=list[CommuneOut])
 def search_communes(
+    request: Request,
     q: str = Query(default="", min_length=1, max_length=120),
-    request: Request = None,
     session: Session = Depends(get_session),
 ) -> list[CommuneOut]:
-    if request:
-        _rate_limit(request)
-    normalized_q = _normalize(q)
-    rows = session.scalars(select(Commune).order_by(Commune.name)).all()
-    filtered = [c for c in rows if normalized_q in _normalize(c.name)][:10]
-    return [CommuneOut.model_validate(c) for c in filtered]
+    _rate_limit(request)
+    return find_communes(session, q)
 
 
 @router.get("/comunas/{slug}/representantes", response_model=list[RepresentativeOut])
@@ -79,12 +79,12 @@ def list_representatives_by_commune(
         select(Representative)
         .where(Representative.commune_id == commune.id)
         .options(
-            selectinload(Representative.office),
-            selectinload(Representative.party),
-            selectinload(Representative.terms),
-            selectinload(Representative.social_accounts),
+            selectinload(Representative.office),  # type: ignore[arg-type]
+            selectinload(Representative.party),  # type: ignore[arg-type]
+            selectinload(Representative.terms),  # type: ignore[arg-type]
+            selectinload(Representative.social_accounts),  # type: ignore[arg-type]
         )
-        .order_by(Representative.office_id, Representative.full_name)
+        .order_by(Representative.office_id, Representative.full_name)  # type: ignore[arg-type]
         .offset(offset)
         .limit(limit)
     )
@@ -99,13 +99,13 @@ def _representative_out(rep: Representative) -> RepresentativeOut:
         raise HTTPException(status_code=500, detail="Representante sin mandato")
 
     return RepresentativeOut(
-        id=rep.id,  # type: ignore[arg-type]
+        id=rep.id,
         full_name=rep.full_name,
         email=rep.email,
         photo_url=rep.photo_url,
         jurisdiction=rep.jurisdiction,
-        office=rep.office,
+        office=OfficeOut.model_validate(rep.office),
         party=PartyOut.model_validate(rep.party) if rep.party else None,
-        term=term,
-        social_accounts=rep.social_accounts,
+        term=TermOut.model_validate(term),
+        social_accounts=[SocialOut.model_validate(s) for s in rep.social_accounts],
     )

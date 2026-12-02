@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from fastapi.testclient import TestClient
 
 
@@ -54,3 +55,31 @@ def test_search_communes_rate_limited(seeded_client: TestClient) -> None:
     for _ in range(10):
         response = seeded_client.get("/api/comunas?q=san")
         assert response.status_code == 200
+
+
+def test_rate_limit_returns_429_with_retry_after(
+    seeded_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from misrepresentantes.api import representatives as rep_module
+    from misrepresentantes.config import Settings
+
+    low_limit_settings = Settings(
+        _env_file=None,
+        database_url="sqlite:///:memory:",
+        app_secret="test-secret",
+        env="local",
+        rate_limit_per_minute=2,
+    )
+    monkeypatch.setattr(rep_module, "get_settings", lambda: low_limit_settings)
+    rep_module._store.clear()
+    try:
+        for _ in range(2):
+            response = seeded_client.get("/api/comunas/santiago/representantes")
+            assert response.status_code == 200
+
+        response = seeded_client.get("/api/comunas/santiago/representantes")
+        assert response.status_code == 429
+        assert response.headers["Retry-After"] == "60"
+    finally:
+        # Don't leak the blocked-window entries into other tests.
+        rep_module._store.clear()

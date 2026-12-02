@@ -6,7 +6,7 @@ import secrets
 from enum import StrEnum
 from functools import lru_cache
 
-from pydantic import Field, field_validator
+from pydantic import Field, ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -34,7 +34,7 @@ class Settings(BaseSettings):
 
     @field_validator("app_secret", mode="after")
     @classmethod
-    def _enforce_strong_secret(cls, value: str, info) -> str:
+    def _enforce_strong_secret(cls, value: str, info: ValidationInfo) -> str:
         env = info.data.get("env")
         if env in (Env.STAGING, Env.PRODUCTION) and len(value) < _PRODUCTION_SECRET_MIN_LEN:
             raise ValueError(
@@ -45,7 +45,7 @@ class Settings(BaseSettings):
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
-    return Settings()  # type: ignore[call-arg]
+    return Settings()
 
 
 def generate_secret() -> str:

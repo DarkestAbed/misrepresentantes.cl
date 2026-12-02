@@ -139,14 +139,14 @@ def _term_dates(office_code: str, rng: random.Random) -> tuple[date, date]:
     return start, end
 
 
-def _jurisdiction(office_code: str, commune_name: str, region_name: str) -> str:
+def _jurisdiction(office_code: str, commune_name: str, region_name: str, rng: random.Random) -> str:
     if office_code == "ALCALDE":
         return f"Municipio de {commune_name}"
     if office_code == "CONCEJAL":
         return f"Concejo Municipal de {commune_name}"
     if office_code in {"CORE", "GOBERNADOR"}:
         return region_name
-    return random.choice(JURISDICTIONS[office_code])
+    return rng.choice(JURISDICTIONS[office_code])
 
 
 def _social_url(platform: str, handle: str) -> str:
@@ -182,7 +182,7 @@ def _seed_representatives(
             used_emails.add(email)
 
             party_abbr = rng.choice(party_list)
-            jurisdiction = _jurisdiction(office_code, commune_name, region_name)
+            jurisdiction = _jurisdiction(office_code, commune_name, region_name, rng)
             start_date, end_date = _term_dates(office_code, rng)
 
             if rng.random() < 0.5:
@@ -231,23 +231,6 @@ def _seed_representatives(
 
 def _already_seeded(session: Session) -> bool:
     return session.scalar(select(SeedRun).where(SeedRun.version == SEED_VERSION)) is not None
-
-
-def _wipe_data(session: Session) -> None:
-    for model in (
-        SocialAccount,
-        Term,
-        Representative,
-        Commune,
-        Province,
-        Region,
-        Office,
-        Party,
-        SeedRun,
-    ):
-        for row in session.scalars(select(model)).all():
-            session.delete(row)
-    session.commit()
 
 
 def run(

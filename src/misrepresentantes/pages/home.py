@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import unicodedata
 from html import escape
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session, selectinload
 from sqlmodel import select
+from starlette.responses import Response
 
 from misrepresentantes.db import get_session
 from misrepresentantes.models import Commune, Province, Representative
@@ -21,6 +21,7 @@ from misrepresentantes.pages.components import (
     search_input,
     suggestion_link,
 )
+from misrepresentantes.search import find_communes
 
 router = APIRouter(tags=["pages"])
 
@@ -36,18 +37,12 @@ SOCIAL_LABELS: dict[str, str] = {
 }
 
 
-def _normalize(text: str) -> str:
-    return "".join(
-        c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)
-    ).lower()
-
-
 def _social_label(platform: str) -> str:
     return SOCIAL_LABELS.get(platform.lower(), platform.capitalize())
 
 
 @router.get("/", response_class=HTMLResponse)
-def home() -> str:
+def home() -> Response:
     body = (
         "<h1>Busca tus representantes</h1>"
         "<p>Ingresa el nombre de tu comuna para conocer a todos tus representantes electos "
@@ -60,10 +55,8 @@ def home() -> str:
 
 
 @router.get("/comuna/buscar", response_class=HTMLResponse)
-def search_commune_page(q: str, session: Session = Depends(get_session)) -> str:
-    normalized_q = _normalize(q)
-    rows = session.scalars(select(Commune).order_by(Commune.name)).all()
-    communes = [c for c in rows if normalized_q in _normalize(c.name)][:10]
+def search_commune_page(q: str, session: Session = Depends(get_session)) -> Response:
+    communes = find_communes(session, q)
 
     if not communes:
         body = (
@@ -89,7 +82,7 @@ def search_commune_page(q: str, session: Session = Depends(get_session)) -> str:
 
 
 @router.get("/comuna/{slug}", response_class=HTMLResponse)
-def commune_detail(slug: str, session: Session = Depends(get_session)) -> str:
+def commune_detail(slug: str, session: Session = Depends(get_session)) -> Response:
     commune = session.scalar(select(Commune).where(Commune.slug == slug))
     if commune is None:
         raise HTTPException(status_code=404, detail="Comuna no encontrada")
@@ -98,15 +91,15 @@ def commune_detail(slug: str, session: Session = Depends(get_session)) -> str:
         select(Representative)
         .where(Representative.commune_id == commune.id)
         .options(
-            selectinload(Representative.office),
-            selectinload(Representative.party),
-            selectinload(Representative.terms),
-            selectinload(Representative.social_accounts),
-            selectinload(Representative.commune)
-            .selectinload(Commune.province)
-            .selectinload(Province.region),
+            selectinload(Representative.office),  # type: ignore[arg-type]
+            selectinload(Representative.party),  # type: ignore[arg-type]
+            selectinload(Representative.terms),  # type: ignore[arg-type]
+            selectinload(Representative.social_accounts),  # type: ignore[arg-type]
+            selectinload(Representative.commune)  # type: ignore[arg-type]
+            .selectinload(Commune.province)  # type: ignore[arg-type]
+            .selectinload(Province.region),  # type: ignore[arg-type]
         )
-        .order_by(Representative.office_id, Representative.full_name)
+        .order_by(Representative.office_id, Representative.full_name)  # type: ignore[arg-type]
     )
     reps = session.scalars(stmt).all()
 
