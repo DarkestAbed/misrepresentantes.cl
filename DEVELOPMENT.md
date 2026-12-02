@@ -30,19 +30,26 @@ Este documento describe el flujo de trabajo para desarrollar, probar y desplegar
 
 ## Generación de la base de datos local
 
-El proceso de generación de datos sintéticos es **local y ejecuta Python directamente**. Produce el archivo `misrepresentantes.db` en la raíz del proyecto, el cual será empaquetado en las imágenes Docker y puede versionarse en Git.
+La carga de datos es **local y ejecuta Python directamente**. Produce el archivo `misrepresentantes.db` en la raíz del proyecto, el cual se versiona en Git y se empaqueta en las imágenes Docker.
 
 ```bash
 # Crear o actualizar las tablas de la base de datos
 uv run alembic upgrade head
 
-# Generar los datos de ejemplo
-uv run seed
+# Cargar las autoridades reales
+uv run load-data
 ```
 
-El generador es determinista (`random.Random(42)`) e idempotente: si la versión actual del seed ya fue aplicada, el comando no realiza cambios.
+`load-data` lee `src/misrepresentantes/ingest/data/geography.csv` y `officials.csv` (ambos versionados) y reemplaza todo el contenido en una sola transacción, por lo que puede ejecutarse cuantas veces se quiera. Si los datos no cumplen las reglas de validación (escaños por distrito y circunscripción, un alcalde por comuna, un gobernador por región, comunas y partidos conocidos), el comando falla sin escribir nada.
 
-Para forzar una regeneración completa, puede eliminarse el archivo `misrepresentantes.db` y volver a ejecutar los comandos anteriores.
+### Actualizar los datos
+
+1. Ejecutar el scraper: `uv run python -m scripts.scrape_officials --only all` (requiere el grupo de dependencias `scrape`).
+2. Revisar `scrape_data/_scrape_notes.md`.
+3. Copiar `scrape_data/raw_information.csv` a `src/misrepresentantes/ingest/data/officials.csv` y actualizar `officials_scraped_on` en `manifest.json`.
+4. Ejecutar `uv run load-data` y versionar `misrepresentantes.db` junto con los CSV.
+
+Si el mapa electoral cambia, regenerar `geography.csv` con `uv run python -m scripts.build_geography` (lee `scrape_data/.cache/territorios.zip` y `comunas_chile_cut.csv`).
 
 ## Ejecución local sin Docker
 
@@ -66,7 +73,7 @@ Docker Compose replica el entorno de producción en la máquina local, incluido 
 ```bash
 # Asegurarse de haber generado misrepresentantes.db previamente
 uv run alembic upgrade head
-uv run seed
+uv run load-data
 
 # Construir y levantar los servicios
 docker compose up --build
@@ -76,18 +83,9 @@ La aplicación quedará disponible en http://localhost:8000.
 
 ### Comportamiento del volumen en Docker Compose
 
-La primera vez que se levanta el contenedor, el script `scripts/entrypoint.sh` detecta que el volumen `sqlite_data` no contiene una base de datos y copia el archivo `misrepresentantes.db` empaquetado en la imagen hacia `/data/misrepresentantes.db`.
+Al iniciar, el script `scripts/entrypoint.sh` compara el hash SHA-256 del archivo `misrepresentantes.db` empaquetado en la imagen con el registrado en `/data/misrepresentantes.db.source-sha256`. Si el volumen `sqlite_data` no tiene base de datos, o la empaquetada cambió, la copia hacia `/data/misrepresentantes.db`. Si se reinicia la misma imagen, reutiliza la existente.
 
-Si se reinicia el contenedor, el script detecta la base de datos existente en el volumen y la reutiliza. Esto evita sobrescribir datos persistentes accidentalmente.
-
-Para regenerar la base de datos desde cero:
-
-```bash
-uv run alembic upgrade head
-uv run seed
-docker compose down -v   # elimina el volumen persistente
-docker compose up --build
-```
+La base de datos solo contiene información publicada (no hay datos ingresados por usuarios), por lo que reemplazarla no pierde información.
 
 ## Ejecución de pruebas
 
@@ -149,7 +147,7 @@ Importante: luego de modificar modelos, se debe generar la migración correspond
 2. Ejecutar las pruebas: `uv run pytest`.
 3. Ejecutar el linter y el formateador: `uv run ruff check src/ scripts/` y `uv run ruff format src/ scripts/`.
 4. Si se modificaron modelos, generar y aplicar la migración correspondiente.
-5. Regenerar la base de datos de ejemplo si los datos o el esquema cambiaron: `uv run seed`.
+5. Regenerar la base de datos si los datos o el esquema cambiaron: `uv run alembic upgrade head && uv run load-data`.
 6. Verificar localmente con Docker Compose: `docker compose up --build`.
 7. Confirmar los cambios y subirlos al repositorio.
 
@@ -159,7 +157,7 @@ El proyecto está configurado para desplegarse en Railway mediante `Dockerfile.p
 
 ### Base de datos empaquetada en la imagen
 
-El archivo `misrepresentantes.db` debe versionarse en Git. `Dockerfile.prod` lo copia dentro de la imagen Docker, de modo que Railway puede desplegar y servir los datos de ejemplo inmediatamente, sin depender de un volumen externo ni de ejecutar seeding en el contenedor de producción.
+El archivo `misrepresentantes.db` debe versionarse en Git. `Dockerfile.prod` lo copia dentro de la imagen Docker, de modo que Railway puede desplegar y servir los datos inmediatamente, sin depender de un volumen externo ni de cargar datos en el contenedor de producción.
 
 ### Variables de entorno requeridas en Railway
 
@@ -183,13 +181,13 @@ PORT=8000
 
 ### Volumen persistente en Railway
 
-Si desea que la base de datos persista entre reinicios del contenedor, por ejemplo para conservar datos reales ingresados manualmente, configure un volumen persistente de Railway montado en `/data`.
+Puede montarse un volumen persistente de Railway en `/data`. El script `scripts/entrypoint.sh` gestiona la inicialización:
 
-El script `scripts/entrypoint.sh` gestiona la inicialización de forma segura:
-
-- Si `/data/misrepresentantes.db` existe en el volumen, lo utiliza.
-- Si no existe, copia la base de datos empaquetada desde la imagen (`/srv/misrepresentantes.db`) hacia el volumen.
+- Si el volumen no tiene base de datos, o el hash de la base empaquetada (`/srv/misrepresentantes.db`) difiere del registrado en `/data/misrepresentantes.db.source-sha256`, la copia hacia el volumen. Así, cada despliegue con datos nuevos los publica.
+- Si el hash coincide, reutiliza la base de datos existente.
 - Finalmente, ejecuta `alembic upgrade head` e inicia el servidor.
+
+Cualquier cambio manual en la base de datos del volumen se pierde en el siguiente despliegue con datos nuevos.
 
 ### Pasos para desplegar
 
@@ -197,9 +195,9 @@ El script `scripts/entrypoint.sh` gestiona la inicialización de forma segura:
 
    ```bash
    uv run alembic upgrade head
-   uv run seed
-   git add misrepresentantes.db
-   git commit -m "Actualiza base de datos de ejemplo"
+   uv run load-data
+   git add misrepresentantes.db src/misrepresentantes/ingest/data/
+   git commit -m "Actualiza datos"
    git push origin main
    ```
 
@@ -224,8 +222,7 @@ La respuesta esperada es:
 ## Consideraciones de seguridad
 
 - El archivo `.env` nunca debe versionarse. Está protegido por `.gitignore`.
-- El comando `uv run seed` solo funciona con `ENV=local`. Está bloqueado en producción.
-- El parámetro `force=True` del seed está deshabilitado para evitar borrados accidentales.
+- El comando `uv run load-data` está bloqueado con `ENV=production`.
 - En producción, el contenedor ejecuta el servidor con un usuario no privilegiado (`app`).
 
 ## Resumen de comandos frecuentes
@@ -233,7 +230,7 @@ La respuesta esperada es:
 | Acción | Comando |
 |--------|---------|
 | Instalar dependencias | `uv sync --dev` |
-| Generar base de datos local | `uv run alembic upgrade head && uv run seed` |
+| Generar base de datos local | `uv run alembic upgrade head && uv run load-data` |
 | Ejecutar localmente | `uv run uvicorn misrepresentantes.main:app --reload` |
 | Ejecutar con Docker | `docker compose up --build` |
 | Ejecutar pruebas | `uv run pytest` |

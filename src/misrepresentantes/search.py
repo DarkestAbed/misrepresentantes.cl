@@ -11,9 +11,9 @@ from sqlmodel import select
 from misrepresentantes.models import Commune
 from misrepresentantes.schemas import CommuneOut
 
-# The commune table only changes when the DB is re-seeded, so the normalized
+# The commune table only changes when the data is reloaded, so the normalized
 # index is memoized per process. Keying on (database URL, row count) keeps
-# tests honest — an empty fixture and a seeded fixture never share an entry.
+# tests honest — an empty fixture and a loaded fixture never share an entry.
 _index_cache: dict[tuple[str, int], list[tuple[int, str, str, str]]] = {}
 
 

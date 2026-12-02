@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.scripts]
-seed = "misrepresentantes.seed.generator:main"
+load-data = "misrepresentantes.ingest.loader:main"
 
 [dependency-groups]
 dev = [

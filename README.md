@@ -20,14 +20,14 @@ Plataforma informativa pública para consultar los representantes electos actual
 ├── src/misrepresentantes/     # Código fuente
 │   ├── api/                   # Endpoints FastAPI
 │   ├── pages/                 # Páginas FastHTML
-│   ├── seed/                  # Datos sintéticos y generador
+│   ├── ingest/                # Carga de datos reales (geografía + autoridades)
 │   ├── models.py              # Modelos SQLModel
 │   ├── schemas.py             # Esquemas Pydantic
 │   ├── main.py                # Aplicación FastAPI
 │   └── config.py              # Configuración
 ├── src/tests/                 # Tests pytest
 ├── alembic/                   # Migraciones
-├── scripts/                   # Scripts de utilidad (entrypoint Docker)
+├── scripts/                   # Scrapers, geografía y entrypoint Docker
 ├── Dockerfile                 # Desarrollo con hot-reload
 ├── Dockerfile.prod            # Producción (Railway)
 ├── docker-compose.yml         # Desarrollo local
@@ -42,16 +42,16 @@ Plataforma informativa pública para consultar los representantes electos actual
 - Docker + Docker Compose
 - uv (opcional, para correr sin Docker)
 
-### Preparar la base de datos de ejemplo
+### Preparar la base de datos
 
-El proceso de seeding es **local y ejecuta Python directamente**. Genera (o actualiza) el archivo `misrepresentantes.db` en la raíz del proyecto con datos sintéticos.
+La carga de datos es **local y ejecuta Python directamente**. Genera (o reemplaza) el contenido de `misrepresentantes.db` en la raíz del proyecto con las autoridades reales (ver [Datos](#datos)).
 
 ```bash
 cp .env.example .env
 
-# Crear/actualizar tablas y poblar la base de datos local
+# Crear/actualizar tablas y cargar los datos
 uv run alembic upgrade head
-uv run seed
+uv run load-data
 ```
 
 El archivo `misrepresentantes.db` resultante puede versionarse en Git y será empaquetado en las imágenes Docker.
@@ -65,16 +65,7 @@ docker compose up --build
 
 La aplicación estará disponible en http://localhost:8000.
 
-La primera vez que se levanta el contenedor, el script `scripts/entrypoint.sh` copia la base de datos empaquetada en la imagen a `/data/misrepresentantes.db` **solo si aún no existe una** en el volumen `sqlite_data`. Si reinicias el contenedor, se reutiliza la base de datos existente en el volumen.
-
-Para forzar una regeneración completa con nuevos datos de ejemplo:
-
-```bash
-uv run alembic upgrade head
-uv run seed
-docker compose down -v   # elimina el volumen con la base de datos anterior
-docker compose up --build
-```
+Al iniciar, el script `scripts/entrypoint.sh` copia la base de datos empaquetada en la imagen a `/data/misrepresentantes.db` cuando el volumen no tiene una **o cuando la empaquetada cambió** (compara su hash SHA-256). Reiniciar la misma imagen conserva la base de datos del volumen.
 
 ### Sin Docker
 
@@ -82,22 +73,22 @@ docker compose up --build
 cp .env.example .env
 uv sync --dev
 uv run alembic upgrade head
-uv run seed
+uv run load-data
 uv run uvicorn misrepresentantes.main:app --reload
 ```
 
-## Datos sintéticos
+## Datos
 
-Para llenar la base de datos con datos de ejemplo en desarrollo:
+`uv run load-data` lee dos archivos versionados en `src/misrepresentantes/ingest/data/`:
 
-```bash
-uv run alembic upgrade head
-uv run seed
-```
+- `geography.csv`: las 346 comunas con su provincia, región, distrito y circunscripción senatorial. Se genera con `uv run python -m scripts.build_geography` a partir del archivo territorial de SERVEL.
+- `officials.csv`: copia de `scrape_data/raw_information.csv`, producido por `uv run python -m scripts.scrape_officials` (SERVEL, Senado, BCN y Cámara).
 
-Solo funciona en entorno `local`. Genera 6 representantes por cada una de las 50 comunas (300 en total), más regiones, provincias, comunas, cargos y partidos.
+La carga reemplaza todo el contenido en una sola transacción y **se niega a guardar** si los datos rompen una regla: un alcalde por comuna, un gobernador por región, y el número legal de escaños por distrito (155 diputados) y por circunscripción (50 senadores). Cada representante queda asociado a la unidad por la que fue electo (comuna, circunscripción provincial, región, distrito o circunscripción senatorial), y la página de una comuna reúne a todos los que la representan.
 
-El generador es **determinista** (`random.Random(42)`) y **idempotente**: si la versión de seed ya fue aplicada, se salta la ejecución.
+No se ejecuta en entorno `production`: producción usa la base de datos empaquetada.
+
+Para actualizar los datos: volver a ejecutar el scraper, copiar `scrape_data/raw_information.csv` sobre `officials.csv` y correr `uv run load-data`.
 
 ## Tests
 

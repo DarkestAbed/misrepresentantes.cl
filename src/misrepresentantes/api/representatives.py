@@ -5,12 +5,12 @@ from __future__ import annotations
 import time
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from sqlalchemy.orm import Session, selectinload
-from sqlmodel import select
+from sqlalchemy.orm import Session
 
 from misrepresentantes.config import get_settings
 from misrepresentantes.db import get_session
-from misrepresentantes.models import Commune, Representative
+from misrepresentantes.lookup import commune_by_slug, representatives_for_commune
+from misrepresentantes.models import Representative
 from misrepresentantes.schemas import (
     CommuneOut,
     OfficeOut,
@@ -71,33 +71,16 @@ def list_representatives_by_commune(
 ) -> list[RepresentativeOut]:
     _rate_limit(request)
 
-    commune = session.scalar(select(Commune).where(Commune.slug == slug))
+    commune = commune_by_slug(session, slug)
     if commune is None:
         raise HTTPException(status_code=404, detail="Comuna no encontrada")
 
-    stmt = (
-        select(Representative)
-        .where(Representative.commune_id == commune.id)
-        .options(
-            selectinload(Representative.office),  # type: ignore[arg-type]
-            selectinload(Representative.party),  # type: ignore[arg-type]
-            selectinload(Representative.terms),  # type: ignore[arg-type]
-            selectinload(Representative.social_accounts),  # type: ignore[arg-type]
-        )
-        .order_by(Representative.office_id, Representative.full_name)  # type: ignore[arg-type]
-        .offset(offset)
-        .limit(limit)
-    )
-    reps = session.scalars(stmt).all()
-
+    reps = representatives_for_commune(session, commune, offset=offset, limit=limit)
     return [_representative_out(r) for r in reps]
 
 
 def _representative_out(rep: Representative) -> RepresentativeOut:
     term = rep.terms[0] if rep.terms else None
-    if term is None:
-        raise HTTPException(status_code=500, detail="Representante sin mandato")
-
     return RepresentativeOut(
         id=rep.id,
         full_name=rep.full_name,
@@ -106,6 +89,8 @@ def _representative_out(rep: Representative) -> RepresentativeOut:
         jurisdiction=rep.jurisdiction,
         office=OfficeOut.model_validate(rep.office),
         party=PartyOut.model_validate(rep.party) if rep.party else None,
-        term=TermOut.model_validate(term),
+        pacto=rep.pacto,
+        term=TermOut.model_validate(term) if term else None,
         social_accounts=[SocialOut.model_validate(s) for s in rep.social_accounts],
+        source_url=rep.source_url,
     )

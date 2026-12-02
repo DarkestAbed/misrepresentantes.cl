@@ -16,7 +16,7 @@ COPY pyproject.toml uv.lock ./
 # Install dependencies
 RUN uv sync --no-group dev --no-install-project
 
-# Copy source code and seed database
+# Copy source code and the shipped database
 COPY src ./src
 COPY alembic ./alembic
 COPY alembic.ini ./

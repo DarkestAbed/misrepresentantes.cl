@@ -1,0 +1,347 @@
+cut,commune_slug,servel_slug,commune_name,province_name,region_order,region_name,district,senate_circumscription
+1101,iquique,iquique,Iquique,Iquique,2,Tarapacá,2,2
+1107,alto-hospicio,alto-hospicio,Alto Hospicio,Iquique,2,Tarapacá,2,2
+1401,pozo-almonte,pozo-almonte,Pozo Almonte,Del Tamarugal,2,Tarapacá,2,2
+1402,camina,camina,Camiña,Del Tamarugal,2,Tarapacá,2,2
+1403,colchane,colchane,Colchane,Del Tamarugal,2,Tarapacá,2,2
+1404,huara,huara,Huara,Del Tamarugal,2,Tarapacá,2,2
+1405,pica,pica,Pica,Del Tamarugal,2,Tarapacá,2,2
+2101,antofagasta,antofagasta,Antofagasta,Antofagasta,3,Antofagasta,3,3
+2102,mejillones,mejillones,Mejillones,Antofagasta,3,Antofagasta,3,3
+2103,sierra-gorda,sierra-gorda,Sierra Gorda,Antofagasta,3,Antofagasta,3,3
+2104,taltal,taltal,Taltal,Antofagasta,3,Antofagasta,3,3
+2201,calama,calama,Calama,El Loa,3,Antofagasta,3,3
+2202,ollague,ollague,Ollagüe,El Loa,3,Antofagasta,3,3
+2203,san-pedro-de-atacama,san-pedro-de-atacama,San Pedro de Atacama,El Loa,3,Antofagasta,3,3
+2301,tocopilla,tocopilla,Tocopilla,Tocopilla,3,Antofagasta,3,3
+2302,maria-elena,maria-elena,María Elena,Tocopilla,3,Antofagasta,3,3
+3101,copiapo,copiapo,Copiapó,Copiapó,4,Atacama,4,4
+3102,caldera,caldera,Caldera,Copiapó,4,Atacama,4,4
+3103,tierra-amarilla,tierra-amarilla,Tierra Amarilla,Copiapó,4,Atacama,4,4
+3201,chanaral,chanaral,Chañaral,Chañaral,4,Atacama,4,4
+3202,diego-de-almagro,diego-de-almagro,Diego de Almagro,Chañaral,4,Atacama,4,4
+3301,vallenar,vallenar,Vallenar,Huasco,4,Atacama,4,4
+3302,alto-del-carmen,alto-del-carmen,Alto del Carmen,Huasco,4,Atacama,4,4
+3303,freirina,freirina,Freirina,Huasco,4,Atacama,4,4
+3304,huasco,huasco,Huasco,Huasco,4,Atacama,4,4
+4101,la-serena,la-serena,La Serena,Elqui,5,Coquimbo,5,5
+4102,coquimbo,coquimbo,Coquimbo,Elqui,5,Coquimbo,5,5
+4103,andacollo,andacollo,Andacollo,Elqui,5,Coquimbo,5,5
+4104,la-higuera,la-higuera,La Higuera,Elqui,5,Coquimbo,5,5
+4105,paiguano,paihuano,Paiguano,Elqui,5,Coquimbo,5,5
+4106,vicuna,vicuna,Vicuña,Elqui,5,Coquimbo,5,5
+4201,illapel,illapel,Illapel,Choapa,5,Coquimbo,5,5
+4202,canela,canela,Canela,Choapa,5,Coquimbo,5,5
+4203,los-vilos,los-vilos,Los Vilos,Choapa,5,Coquimbo,5,5
+4204,salamanca,salamanca,Salamanca,Choapa,5,Coquimbo,5,5
+4301,ovalle,ovalle,Ovalle,Limarí,5,Coquimbo,5,5
+4302,combarbala,combarbala,Combarbalá,Limarí,5,Coquimbo,5,5
+4303,monte-patria,monte-patria,Monte Patria,Limarí,5,Coquimbo,5,5
+4304,punitaqui,punitaqui,Punitaqui,Limarí,5,Coquimbo,5,5
+4305,rio-hurtado,rio-hurtado,Río Hurtado,Limarí,5,Coquimbo,5,5
+5101,valparaiso,valparaiso,Valparaíso,Valparaíso,6,Valparaíso,7,6
+5102,casablanca,casablanca,Casablanca,Valparaíso,6,Valparaíso,7,6
+5103,concon,concon,Concón,Valparaíso,6,Valparaíso,7,6
+5104,juan-fernandez,juan-fernandez,Juan Fernández,Valparaíso,6,Valparaíso,7,6
+5105,puchuncavi,puchuncavi,Puchuncaví,Valparaíso,6,Valparaíso,6,6
+5107,quintero,quintero,Quintero,Valparaíso,6,Valparaíso,6,6
+5109,vina-del-mar,vina-del-mar,Viña del Mar,Valparaíso,6,Valparaíso,7,6
+5201,isla-de-pascua,isla-de-pascua,Isla de Pascua,Isla de Pascua,6,Valparaíso,7,6
+5301,los-andes,los-andes,Los Andes,Los Andes,6,Valparaíso,6,6
+5302,calle-larga,calle-larga,Calle Larga,Los Andes,6,Valparaíso,6,6
+5303,rinconada,rinconada,Rinconada,Los Andes,6,Valparaíso,6,6
+5304,san-esteban,san-esteban,San Esteban,Los Andes,6,Valparaíso,6,6
+5401,la-ligua,la-ligua,La Ligua,Petorca,6,Valparaíso,6,6
+5402,cabildo,cabildo,Cabildo,Petorca,6,Valparaíso,6,6
+5403,papudo,papudo,Papudo,Petorca,6,Valparaíso,6,6
+5404,petorca,petorca,Petorca,Petorca,6,Valparaíso,6,6
+5405,zapallar,zapallar,Zapallar,Petorca,6,Valparaíso,6,6
+5501,quillota,quillota,Quillota,Quillota,6,Valparaíso,6,6
+5502,calera,calera,Calera,Quillota,6,Valparaíso,6,6
+5503,hijuelas,hijuelas,Hijuelas,Quillota,6,Valparaíso,6,6
+5504,la-cruz,la-cruz,La Cruz,Quillota,6,Valparaíso,6,6
+5506,nogales,nogales,Nogales,Quillota,6,Valparaíso,6,6
+5601,san-antonio,san-antonio,San Antonio,San Antonio,6,Valparaíso,7,6
+5602,algarrobo,algarrobo,Algarrobo,San Antonio,6,Valparaíso,7,6
+5603,cartagena,cartagena,Cartagena,San Antonio,6,Valparaíso,7,6
+5604,el-quisco,el-quisco,El Quisco,San Antonio,6,Valparaíso,7,6
+5605,el-tabo,el-tabo,El Tabo,San Antonio,6,Valparaíso,7,6
+5606,santo-domingo,santo-domingo,Santo Domingo,San Antonio,6,Valparaíso,7,6
+5701,san-felipe,san-felipe,San Felipe,San Felipe de Aconcagua,6,Valparaíso,6,6
+5702,catemu,catemu,Catemu,San Felipe de Aconcagua,6,Valparaíso,6,6
+5703,llaillay,llay-llay,Llaillay,San Felipe de Aconcagua,6,Valparaíso,6,6
+5704,panquehue,panquehue,Panquehue,San Felipe de Aconcagua,6,Valparaíso,6,6
+5705,putaendo,putaendo,Putaendo,San Felipe de Aconcagua,6,Valparaíso,6,6
+5706,santa-maria,santa-maria,Santa María,San Felipe de Aconcagua,6,Valparaíso,6,6
+5801,quilpue,quilpue,Quilpué,Marga Marga,6,Valparaíso,6,6
+5802,limache,limache,Limache,Marga Marga,6,Valparaíso,6,6
+5803,olmue,olmue,Olmué,Marga Marga,6,Valparaíso,6,6
+5804,villa-alemana,villa-alemana,Villa Alemana,Marga Marga,6,Valparaíso,6,6
+6101,rancagua,rancagua,Rancagua,Cachapoal,8,Libertador General Bernardo O'Higgins,15,8
+6102,codegua,codegua,Codegua,Cachapoal,8,Libertador General Bernardo O'Higgins,15,8
+6103,coinco,coinco,Coinco,Cachapoal,8,Libertador General Bernardo O'Higgins,15,8
+6104,coltauco,coltauco,Coltauco,Cachapoal,8,Libertador General Bernardo O'Higgins,15,8
+6105,donihue,donihue,Doñihue,Cachapoal,8,Libertador General Bernardo O'Higgins,15,8
+6106,graneros,graneros,Graneros,Cachapoal,8,Libertador General Bernardo O'Higgins,15,8
+6107,las-cabras,las-cabras,Las Cabras,Cachapoal,8,Libertador General Bernardo O'Higgins,16,8
+6108,machali,machali,Machalí,Cachapoal,8,Libertador General Bernardo O'Higgins,15,8
+6109,malloa,malloa,Malloa,Cachapoal,8,Libertador General Bernardo O'Higgins,15,8
+6110,mostazal,mostazal,Mostazal,Cachapoal,8,Libertador General Bernardo O'Higgins,15,8
+6111,olivar,olivar,Olivar,Cachapoal,8,Libertador General Bernardo O'Higgins,15,8
+6112,peumo,peumo,Peumo,Cachapoal,8,Libertador General Bernardo O'Higgins,16,8
+6113,pichidegua,pichidegua,Pichidegua,Cachapoal,8,Libertador General Bernardo O'Higgins,16,8
+6114,quinta-de-tilcoco,quinta-de-tilcoco,Quinta de Tilcoco,Cachapoal,8,Libertador General Bernardo O'Higgins,15,8
+6115,rengo,rengo,Rengo,Cachapoal,8,Libertador General Bernardo O'Higgins,15,8
+6116,requinoa,requinoa,Requínoa,Cachapoal,8,Libertador General Bernardo O'Higgins,15,8
+6117,san-vicente,san-vicente,San Vicente,Cachapoal,8,Libertador General Bernardo O'Higgins,16,8
+6201,pichilemu,pichilemu,Pichilemu,Cardenal Caro,8,Libertador General Bernardo O'Higgins,16,8
+6202,la-estrella,la-estrella,La Estrella,Cardenal Caro,8,Libertador General Bernardo O'Higgins,16,8
+6203,litueche,litueche,Litueche,Cardenal Caro,8,Libertador General Bernardo O'Higgins,16,8
+6204,marchihue,marchigue,Marchihue,Cardenal Caro,8,Libertador General Bernardo O'Higgins,16,8
+6205,navidad,navidad,Navidad,Cardenal Caro,8,Libertador General Bernardo O'Higgins,16,8
+6206,paredones,paredones,Paredones,Cardenal Caro,8,Libertador General Bernardo O'Higgins,16,8
+6301,san-fernando,san-fernando,San Fernando,Colchagua,8,Libertador General Bernardo O'Higgins,16,8
+6302,chepica,chepica,Chépica,Colchagua,8,Libertador General Bernardo O'Higgins,16,8
+6303,chimbarongo,chimbarongo,Chimbarongo,Colchagua,8,Libertador General Bernardo O'Higgins,16,8
+6304,lolol,lolol,Lolol,Colchagua,8,Libertador General Bernardo O'Higgins,16,8
+6305,nancagua,nancagua,Nancagua,Colchagua,8,Libertador General Bernardo O'Higgins,16,8
+6306,palmilla,palmilla,Palmilla,Colchagua,8,Libertador General Bernardo O'Higgins,16,8
+6307,peralillo,peralillo,Peralillo,Colchagua,8,Libertador General Bernardo O'Higgins,16,8
+6308,placilla,placilla,Placilla,Colchagua,8,Libertador General Bernardo O'Higgins,16,8
+6309,pumanque,pumanque,Pumanque,Colchagua,8,Libertador General Bernardo O'Higgins,16,8
+6310,santa-cruz,santa-cruz,Santa Cruz,Colchagua,8,Libertador General Bernardo O'Higgins,16,8
+7101,talca,talca,Talca,Talca,9,Maule,17,9
+7102,constitucion,constitucion,Constitución,Talca,9,Maule,17,9
+7103,curepto,curepto,Curepto,Talca,9,Maule,17,9
+7104,empedrado,empedrado,Empedrado,Talca,9,Maule,17,9
+7105,maule,maule,Maule,Talca,9,Maule,17,9
+7106,pelarco,pelarco,Pelarco,Talca,9,Maule,17,9
+7107,pencahue,pencahue,Pencahue,Talca,9,Maule,17,9
+7108,rio-claro,rio-claro,Río Claro,Talca,9,Maule,17,9
+7109,san-clemente,san-clemente,San Clemente,Talca,9,Maule,17,9
+7110,san-rafael,san-rafael,San Rafael,Talca,9,Maule,17,9
+7201,cauquenes,cauquenes,Cauquenes,Cauquenes,9,Maule,18,9
+7202,chanco,chanco,Chanco,Cauquenes,9,Maule,18,9
+7203,pelluhue,pelluhue,Pelluhue,Cauquenes,9,Maule,18,9
+7301,curico,curico,Curicó,Curicó,9,Maule,17,9
+7302,hualane,hualane,Hualañé,Curicó,9,Maule,17,9
+7303,licanten,licanten,Licantén,Curicó,9,Maule,17,9
+7304,molina,molina,Molina,Curicó,9,Maule,17,9
+7305,rauco,rauco,Rauco,Curicó,9,Maule,17,9
+7306,romeral,romeral,Romeral,Curicó,9,Maule,17,9
+7307,sagrada-familia,sagrada-familia,Sagrada Familia,Curicó,9,Maule,17,9
+7308,teno,teno,Teno,Curicó,9,Maule,17,9
+7309,vichuquen,vichuquen,Vichuquén,Curicó,9,Maule,17,9
+7401,linares,linares,Linares,Linares,9,Maule,18,9
+7402,colbun,colbun,Colbún,Linares,9,Maule,18,9
+7403,longavi,longavi,Longaví,Linares,9,Maule,18,9
+7404,parral,parral,Parral,Linares,9,Maule,18,9
+7405,retiro,retiro,Retiro,Linares,9,Maule,18,9
+7406,san-javier,san-javier,San Javier,Linares,9,Maule,18,9
+7407,villa-alegre,villa-alegre,Villa Alegre,Linares,9,Maule,18,9
+7408,yerbas-buenas,yerbas-buenas,Yerbas Buenas,Linares,9,Maule,18,9
+8101,concepcion,concepcion,Concepción,Concepción,11,Biobío,20,10
+8102,coronel,coronel,Coronel,Concepción,11,Biobío,20,10
+8103,chiguayante,chiguayante,Chiguayante,Concepción,11,Biobío,20,10
+8104,florida,florida,Florida,Concepción,11,Biobío,20,10
+8105,hualqui,hualqui,Hualqui,Concepción,11,Biobío,20,10
+8106,lota,lota,Lota,Concepción,11,Biobío,21,10
+8107,penco,penco,Penco,Concepción,11,Biobío,20,10
+8108,san-pedro-de-la-paz,san-pedro-de-la-paz,San Pedro de la Paz,Concepción,11,Biobío,20,10
+8109,santa-juana,santa-juana,Santa Juana,Concepción,11,Biobío,20,10
+8110,talcahuano,talcahuano,Talcahuano,Concepción,11,Biobío,20,10
+8111,tome,tome,Tomé,Concepción,11,Biobío,20,10
+8112,hualpen,hualpen,Hualpén,Concepción,11,Biobío,20,10
+8201,lebu,lebu,Lebu,Arauco,11,Biobío,21,10
+8202,arauco,arauco,Arauco,Arauco,11,Biobío,21,10
+8203,canete,canete,Cañete,Arauco,11,Biobío,21,10
+8204,contulmo,contulmo,Contulmo,Arauco,11,Biobío,21,10
+8205,curanilahue,curanilahue,Curanilahue,Arauco,11,Biobío,21,10
+8206,los-alamos,los-alamos,Los Alamos,Arauco,11,Biobío,21,10
+8207,tirua,tirua,Tirúa,Arauco,11,Biobío,21,10
+8301,los-angeles,los-angeles,Los Angeles,Biobío,11,Biobío,21,10
+8302,antuco,antuco,Antuco,Biobío,11,Biobío,21,10
+8303,cabrero,cabrero,Cabrero,Biobío,11,Biobío,21,10
+8304,laja,laja,Laja,Biobío,11,Biobío,21,10
+8305,mulchen,mulchen,Mulchén,Biobío,11,Biobío,21,10
+8306,nacimiento,nacimiento,Nacimiento,Biobío,11,Biobío,21,10
+8307,negrete,negrete,Negrete,Biobío,11,Biobío,21,10
+8308,quilaco,quilaco,Quilaco,Biobío,11,Biobío,21,10
+8309,quilleco,quilleco,Quilleco,Biobío,11,Biobío,21,10
+8310,san-rosendo,san-rosendo,San Rosendo,Biobío,11,Biobío,21,10
+8311,santa-barbara,santa-barbara,Santa Bárbara,Biobío,11,Biobío,21,10
+8312,tucapel,tucapel,Tucapel,Biobío,11,Biobío,21,10
+8313,yumbel,yumbel,Yumbel,Biobío,11,Biobío,21,10
+8314,alto-biobio,alto-biobio,Alto Biobío,Biobío,11,Biobío,21,10
+9101,temuco,temuco,Temuco,Cautín,12,La Araucanía,23,11
+9102,carahue,carahue,Carahue,Cautín,12,La Araucanía,23,11
+9103,cunco,cunco,Cunco,Cautín,12,La Araucanía,23,11
+9104,curarrehue,curarrehue,Curarrehue,Cautín,12,La Araucanía,23,11
+9105,freire,freire,Freire,Cautín,12,La Araucanía,23,11
+9106,galvarino,galvarino,Galvarino,Cautín,12,La Araucanía,22,11
+9107,gorbea,gorbea,Gorbea,Cautín,12,La Araucanía,23,11
+9108,lautaro,lautaro,Lautaro,Cautín,12,La Araucanía,22,11
+9109,loncoche,loncoche,Loncoche,Cautín,12,La Araucanía,23,11
+9110,melipeuco,melipeuco,Melipeuco,Cautín,12,La Araucanía,22,11
+9111,nueva-imperial,nueva-imperial,Nueva Imperial,Cautín,12,La Araucanía,23,11
+9112,padre-las-casas,padre-las-casas,Padre Las Casas,Cautín,12,La Araucanía,23,11
+9113,perquenco,perquenco,Perquenco,Cautín,12,La Araucanía,22,11
+9114,pitrufquen,pitrufquen,Pitrufquén,Cautín,12,La Araucanía,23,11
+9115,pucon,pucon,Pucón,Cautín,12,La Araucanía,23,11
+9116,saavedra,saavedra,Saavedra,Cautín,12,La Araucanía,23,11
+9117,teodoro-schmidt,teodoro-schmidt,Teodoro Schmidt,Cautín,12,La Araucanía,23,11
+9118,tolten,tolten,Toltén,Cautín,12,La Araucanía,23,11
+9119,vilcun,vilcun,Vilcún,Cautín,12,La Araucanía,22,11
+9120,villarrica,villarrica,Villarrica,Cautín,12,La Araucanía,23,11
+9121,cholchol,cholchol,Cholchol,Cautín,12,La Araucanía,23,11
+9201,angol,angol,Angol,Malleco,12,La Araucanía,22,11
+9202,collipulli,collipulli,Collipulli,Malleco,12,La Araucanía,22,11
+9203,curacautin,curacautin,Curacautín,Malleco,12,La Araucanía,22,11
+9204,ercilla,ercilla,Ercilla,Malleco,12,La Araucanía,22,11
+9205,lonquimay,lonquimay,Lonquimay,Malleco,12,La Araucanía,22,11
+9206,los-sauces,los-sauces,Los Sauces,Malleco,12,La Araucanía,22,11
+9207,lumaco,lumaco,Lumaco,Malleco,12,La Araucanía,22,11
+9208,puren,puren,Purén,Malleco,12,La Araucanía,22,11
+9209,renaico,renaico,Renaico,Malleco,12,La Araucanía,22,11
+9210,traiguen,traiguen,Traiguén,Malleco,12,La Araucanía,22,11
+9211,victoria,victoria,Victoria,Malleco,12,La Araucanía,22,11
+10101,puerto-montt,puerto-montt,Puerto Montt,Llanquihue,14,Los Lagos,26,13
+10102,calbuco,calbuco,Calbuco,Llanquihue,14,Los Lagos,26,13
+10103,cochamo,cochamo,Cochamó,Llanquihue,14,Los Lagos,26,13
+10104,fresia,fresia,Fresia,Llanquihue,14,Los Lagos,25,13
+10105,frutillar,frutillar,Frutillar,Llanquihue,14,Los Lagos,25,13
+10106,los-muermos,los-muermos,Los Muermos,Llanquihue,14,Los Lagos,25,13
+10107,llanquihue,llanquihue,Llanquihue,Llanquihue,14,Los Lagos,25,13
+10108,maullin,maullin,Maullín,Llanquihue,14,Los Lagos,26,13
+10109,puerto-varas,puerto-varas,Puerto Varas,Llanquihue,14,Los Lagos,25,13
+10201,castro,castro,Castro,Chiloé,14,Los Lagos,26,13
+10202,ancud,ancud,Ancud,Chiloé,14,Los Lagos,26,13
+10203,chonchi,chonchi,Chonchi,Chiloé,14,Los Lagos,26,13
+10204,curaco-de-velez,curaco-de-velez,Curaco de Vélez,Chiloé,14,Los Lagos,26,13
+10205,dalcahue,dalcahue,Dalcahue,Chiloé,14,Los Lagos,26,13
+10206,puqueldon,puqueldon,Puqueldón,Chiloé,14,Los Lagos,26,13
+10207,queilen,queilen,Queilén,Chiloé,14,Los Lagos,26,13
+10208,quellon,quellon,Quellón,Chiloé,14,Los Lagos,26,13
+10209,quemchi,quemchi,Quemchi,Chiloé,14,Los Lagos,26,13
+10210,quinchao,quinchao,Quinchao,Chiloé,14,Los Lagos,26,13
+10301,osorno,osorno,Osorno,Osorno,14,Los Lagos,25,13
+10302,puerto-octay,puerto-octay,Puerto Octay,Osorno,14,Los Lagos,25,13
+10303,purranque,purranque,Purranque,Osorno,14,Los Lagos,25,13
+10304,puyehue,puyehue,Puyehue,Osorno,14,Los Lagos,25,13
+10305,rio-negro,rio-negro,Río Negro,Osorno,14,Los Lagos,25,13
+10306,san-juan-de-la-costa,san-juan-de-la-costa,San Juan de la Costa,Osorno,14,Los Lagos,25,13
+10307,san-pablo,san-pablo,San Pablo,Osorno,14,Los Lagos,25,13
+10401,chaiten,chaiten,Chaitén,Palena,14,Los Lagos,26,13
+10402,futaleufu,futaleufu,Futaleufú,Palena,14,Los Lagos,26,13
+10403,hualaihue,hualaihue,Hualaihué,Palena,14,Los Lagos,26,13
+10404,palena,palena,Palena,Palena,14,Los Lagos,26,13
+11101,coyhaique,coyhaique,Coyhaique,Coyhaique,15,Aysén del General Carlos Ibáñez del Campo,27,14
+11102,lago-verde,lago-verde,Lago Verde,Coyhaique,15,Aysén del General Carlos Ibáñez del Campo,27,14
+11201,aysen,aysen,Aysén,Aysén,15,Aysén del General Carlos Ibáñez del Campo,27,14
+11202,cisnes,cisnes,Cisnes,Aysén,15,Aysén del General Carlos Ibáñez del Campo,27,14
+11203,guaitecas,guaitecas,Guaitecas,Aysén,15,Aysén del General Carlos Ibáñez del Campo,27,14
+11301,cochrane,cochrane,Cochrane,Capitán Prat,15,Aysén del General Carlos Ibáñez del Campo,27,14
+11302,o-higgins,o-higgins,O'Higgins,Capitán Prat,15,Aysén del General Carlos Ibáñez del Campo,27,14
+11303,tortel,tortel,Tortel,Capitán Prat,15,Aysén del General Carlos Ibáñez del Campo,27,14
+11401,chile-chico,chile-chico,Chile Chico,General Carrera,15,Aysén del General Carlos Ibáñez del Campo,27,14
+11402,rio-ibanez,rio-ibanez,Río Ibáñez,General Carrera,15,Aysén del General Carlos Ibáñez del Campo,27,14
+12101,punta-arenas,punta-arenas,Punta Arenas,Magallanes,16,Magallanes y de la Antártica Chilena,28,15
+12102,laguna-blanca,laguna-blanca,Laguna Blanca,Magallanes,16,Magallanes y de la Antártica Chilena,28,15
+12103,rio-verde,rio-verde,Río Verde,Magallanes,16,Magallanes y de la Antártica Chilena,28,15
+12104,san-gregorio,san-gregorio,San Gregorio,Magallanes,16,Magallanes y de la Antártica Chilena,28,15
+12201,cabo-de-hornos,cabo-de-hornos-ex-navarino,Cabo de Hornos,Antártica Chilena,16,Magallanes y de la Antártica Chilena,28,15
+12202,antartica,antartica,Antártica,Antártica Chilena,16,Magallanes y de la Antártica Chilena,28,15
+12301,porvenir,porvenir,Porvenir,Tierra del Fuego,16,Magallanes y de la Antártica Chilena,28,15
+12302,primavera,primavera,Primavera,Tierra del Fuego,16,Magallanes y de la Antártica Chilena,28,15
+12303,timaukel,timaukel,Timaukel,Tierra del Fuego,16,Magallanes y de la Antártica Chilena,28,15
+12401,natales,natales,Natales,Última Esperanza,16,Magallanes y de la Antártica Chilena,28,15
+12402,torres-del-paine,torres-del-paine,Torres del Paine,Última Esperanza,16,Magallanes y de la Antártica Chilena,28,15
+13101,santiago,santiago,Santiago,Santiago,7,Metropolitana de Santiago,10,7
+13102,cerrillos,cerrillos,Cerrillos,Santiago,7,Metropolitana de Santiago,8,7
+13103,cerro-navia,cerro-navia,Cerro Navia,Santiago,7,Metropolitana de Santiago,9,7
+13104,conchali,conchali,Conchalí,Santiago,7,Metropolitana de Santiago,9,7
+13105,el-bosque,el-bosque,El Bosque,Santiago,7,Metropolitana de Santiago,13,7
+13106,estacion-central,estacion-central,Estación Central,Santiago,7,Metropolitana de Santiago,8,7
+13107,huechuraba,huechuraba,Huechuraba,Santiago,7,Metropolitana de Santiago,9,7
+13108,independencia,independencia,Independencia,Santiago,7,Metropolitana de Santiago,9,7
+13109,la-cisterna,la-cisterna,La Cisterna,Santiago,7,Metropolitana de Santiago,13,7
+13110,la-florida,la-florida,La Florida,Santiago,7,Metropolitana de Santiago,12,7
+13111,la-granja,la-granja,La Granja,Santiago,7,Metropolitana de Santiago,10,7
+13112,la-pintana,la-pintana,La Pintana,Santiago,7,Metropolitana de Santiago,12,7
+13113,la-reina,la-reina,La Reina,Santiago,7,Metropolitana de Santiago,11,7
+13114,las-condes,las-condes,Las Condes,Santiago,7,Metropolitana de Santiago,11,7
+13115,lo-barnechea,lo-barnechea,Lo Barnechea,Santiago,7,Metropolitana de Santiago,11,7
+13116,lo-espejo,lo-espejo,Lo Espejo,Santiago,7,Metropolitana de Santiago,13,7
+13117,lo-prado,lo-prado,Lo Prado,Santiago,7,Metropolitana de Santiago,9,7
+13118,macul,macul,Macul,Santiago,7,Metropolitana de Santiago,10,7
+13119,maipu,maipu,Maipú,Santiago,7,Metropolitana de Santiago,8,7
+13120,nunoa,nunoa,Ñuñoa,Santiago,7,Metropolitana de Santiago,10,7
+13121,pedro-aguirre-cerda,pedro-aguirre-cerda,Pedro Aguirre Cerda,Santiago,7,Metropolitana de Santiago,13,7
+13122,penalolen,penalolen,Peñalolén,Santiago,7,Metropolitana de Santiago,11,7
+13123,providencia,providencia,Providencia,Santiago,7,Metropolitana de Santiago,10,7
+13124,pudahuel,pudahuel,Pudahuel,Santiago,7,Metropolitana de Santiago,8,7
+13125,quilicura,quilicura,Quilicura,Santiago,7,Metropolitana de Santiago,8,7
+13126,quinta-normal,quinta-normal,Quinta Normal,Santiago,7,Metropolitana de Santiago,9,7
+13127,recoleta,recoleta,Recoleta,Santiago,7,Metropolitana de Santiago,9,7
+13128,renca,renca,Renca,Santiago,7,Metropolitana de Santiago,9,7
+13129,san-joaquin,san-joaquin,San Joaquín,Santiago,7,Metropolitana de Santiago,10,7
+13130,san-miguel,san-miguel,San Miguel,Santiago,7,Metropolitana de Santiago,13,7
+13131,san-ramon,san-ramon,San Ramón,Santiago,7,Metropolitana de Santiago,13,7
+13132,vitacura,vitacura,Vitacura,Santiago,7,Metropolitana de Santiago,11,7
+13201,puente-alto,puente-alto,Puente Alto,Cordillera,7,Metropolitana de Santiago,12,7
+13202,pirque,pirque,Pirque,Cordillera,7,Metropolitana de Santiago,12,7
+13203,san-jose-de-maipo,san-jose-de-maipo,San José de Maipo,Cordillera,7,Metropolitana de Santiago,12,7
+13301,colina,colina,Colina,Chacabuco,7,Metropolitana de Santiago,8,7
+13302,lampa,lampa,Lampa,Chacabuco,7,Metropolitana de Santiago,8,7
+13303,tiltil,tiltil,Tiltil,Chacabuco,7,Metropolitana de Santiago,8,7
+13401,san-bernardo,san-bernardo,San Bernardo,Maipo,7,Metropolitana de Santiago,14,7
+13402,buin,buin,Buin,Maipo,7,Metropolitana de Santiago,14,7
+13403,calera-de-tango,calera-de-tango,Calera de Tango,Maipo,7,Metropolitana de Santiago,14,7
+13404,paine,paine,Paine,Maipo,7,Metropolitana de Santiago,14,7
+13501,melipilla,melipilla,Melipilla,Melipilla,7,Metropolitana de Santiago,14,7
+13502,alhue,alhue,Alhué,Melipilla,7,Metropolitana de Santiago,14,7
+13503,curacavi,curacavi,Curacaví,Melipilla,7,Metropolitana de Santiago,14,7
+13504,maria-pinto,maria-pinto,María Pinto,Melipilla,7,Metropolitana de Santiago,14,7
+13505,san-pedro,san-pedro,San Pedro,Melipilla,7,Metropolitana de Santiago,14,7
+13601,talagante,talagante,Talagante,Talagante,7,Metropolitana de Santiago,14,7
+13602,el-monte,el-monte,El Monte,Talagante,7,Metropolitana de Santiago,14,7
+13603,isla-de-maipo,isla-de-maipo,Isla de Maipo,Talagante,7,Metropolitana de Santiago,14,7
+13604,padre-hurtado,padre-hurtado,Padre Hurtado,Talagante,7,Metropolitana de Santiago,14,7
+13605,penaflor,penaflor,Peñaflor,Talagante,7,Metropolitana de Santiago,14,7
+14101,valdivia,valdivia,Valdivia,Valdivia,13,Los Ríos,24,12
+14102,corral,corral,Corral,Valdivia,13,Los Ríos,24,12
+14103,lanco,lanco,Lanco,Valdivia,13,Los Ríos,24,12
+14104,los-lagos,los-lagos,Los Lagos,Valdivia,13,Los Ríos,24,12
+14105,mafil,mafil,Máfil,Valdivia,13,Los Ríos,24,12
+14106,mariquina,mariquina,Mariquina,Valdivia,13,Los Ríos,24,12
+14107,paillaco,paillaco,Paillaco,Valdivia,13,Los Ríos,24,12
+14108,panguipulli,panguipulli,Panguipulli,Valdivia,13,Los Ríos,24,12
+14201,la-union,la-union,La Unión,Ranco,13,Los Ríos,24,12
+14202,futrono,futrono,Futrono,Ranco,13,Los Ríos,24,12
+14203,lago-ranco,lago-ranco,Lago Ranco,Ranco,13,Los Ríos,24,12
+14204,rio-bueno,rio-bueno,Río Bueno,Ranco,13,Los Ríos,24,12
+15101,arica,arica,Arica,Arica,1,Arica y Parinacota,1,1
+15102,camarones,camarones,Camarones,Arica,1,Arica y Parinacota,1,1
+15201,putre,putre,Putre,Parinacota,1,Arica y Parinacota,1,1
+15202,general-lagos,general-lagos,General Lagos,Parinacota,1,Arica y Parinacota,1,1
+16101,chillan,chillan,Chillán,Diguillín,10,Ñuble,19,16
+16102,bulnes,bulnes,Bulnes,Diguillín,10,Ñuble,19,16
+16103,chillan-viejo,chillan-viejo,Chillán Viejo,Diguillín,10,Ñuble,19,16
+16104,el-carmen,el-carmen,El Carmen,Diguillín,10,Ñuble,19,16
+16105,pemuco,pemuco,Pemuco,Diguillín,10,Ñuble,19,16
+16106,pinto,pinto,Pinto,Diguillín,10,Ñuble,19,16
+16107,quillon,quillon,Quillón,Diguillín,10,Ñuble,19,16
+16108,san-ignacio,san-ignacio,San Ignacio,Diguillín,10,Ñuble,19,16
+16109,yungay,yungay,Yungay,Diguillín,10,Ñuble,19,16
+16201,quirihue,quirihue,Quirihue,Itata,10,Ñuble,19,16
+16202,cobquecura,cobquecura,Cobquecura,Itata,10,Ñuble,19,16
+16203,coelemu,coelemu,Coelemu,Itata,10,Ñuble,19,16
+16204,ninhue,ninhue,Ninhue,Itata,10,Ñuble,19,16
+16205,portezuelo,portezuelo,Portezuelo,Itata,10,Ñuble,19,16
+16206,ranquil,ranquil,Ranquil,Itata,10,Ñuble,19,16
+16207,treguaco,trehuaco,Treguaco,Itata,10,Ñuble,19,16
+16301,san-carlos,san-carlos,San Carlos,Punilla,10,Ñuble,19,16
+16302,coihueco,coihueco,Coihueco,Punilla,10,Ñuble,19,16
+16303,niquen,niquen,Ñiquén,Punilla,10,Ñuble,19,16
+16304,san-fabian,san-fabian,San Fabián,Punilla,10,Ñuble,19,16
+16305,san-nicolas,san-nicolas,San Nicolás,Punilla,10,Ñuble,19,16

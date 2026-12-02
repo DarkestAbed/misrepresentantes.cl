@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sqlite3
 from collections.abc import Generator
 
 import pytest
@@ -12,8 +13,8 @@ from sqlmodel import Session, SQLModel
 
 from misrepresentantes.config import Settings, get_settings
 from misrepresentantes.db import get_session
+from misrepresentantes.ingest.loader import run as run_loader
 from misrepresentantes.main import create_app
-from misrepresentantes.seed.generator import run as run_seed
 
 
 def _test_settings() -> Settings:
@@ -44,17 +45,35 @@ def session(engine: Engine) -> Generator[Session]:
         yield session
 
 
-@pytest.fixture
-def seeded_engine() -> Generator[Engine]:
-    engine = create_engine(
+def _memory_engine() -> Engine:
+    return create_engine(
         "sqlite:///:memory:",
         connect_args={"check_same_thread": False},
         poolclass=pool.StaticPool,
     )
+
+
+def _sqlite_connection(engine: Engine) -> sqlite3.Connection:
+    conn = engine.raw_connection().driver_connection
+    assert isinstance(conn, sqlite3.Connection)
+    return conn
+
+
+@pytest.fixture(scope="session")
+def loaded_template() -> Generator[Engine]:
+    """The real dataset, loaded once per test session."""
+    engine = _memory_engine()
     SQLModel.metadata.create_all(engine)
-    settings = _test_settings()
-    settings.database_url = "sqlite:///:memory:"
-    run_seed(settings, engine=engine)
+    run_loader(_test_settings(), engine=engine)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def seeded_engine(loaded_template: Engine) -> Generator[Engine]:
+    """A private copy of the loaded dataset, so tests may write to it."""
+    engine = _memory_engine()
+    _sqlite_connection(loaded_template).backup(_sqlite_connection(engine))
     yield engine
     engine.dispose()
 
