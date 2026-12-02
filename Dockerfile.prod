@@ -1,39 +1,52 @@
-FROM python:3.13-slim
+# Production image: stateless web service serving a read-only database baked
+# into the image. Design: docs/diseno-servicio-railway.md
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
+# ---------------------------------------------------------------- build stage
+FROM python:3.13-slim AS build
+
+COPY --from=ghcr.io/astral-sh/uv:0.11.21 /uv /bin/uv
+
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
     UV_NO_CACHE=1 \
-    PYTHONPATH=/srv/src
+    UV_PYTHON_DOWNLOADS=never
 
 WORKDIR /srv
 
-# Install uv
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
-
-# Copy dependency files
+# Dependencies first, so code-only changes reuse this layer.
 COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-dev --no-install-project
 
-# Install dependencies
-RUN uv sync --no-group dev --no-install-project
-
-# Copy source code and the shipped database
+# The package itself, installed as a wheel (with its data files), not editable.
 COPY src ./src
-COPY alembic ./alembic
+RUN uv sync --locked --no-dev --no-editable
+
+# Refuse to build an image whose database does not match this code: wrong
+# migration or a dataset that was not reloaded after the CSVs changed.
 COPY alembic.ini ./
-COPY misrepresentantes.db /srv/misrepresentantes.db
+COPY alembic ./alembic
+COPY misrepresentantes.db ./
+RUN /srv/.venv/bin/verify-data /srv/misrepresentantes.db
 
-# Install project
-RUN uv sync --no-group dev
+# ---------------------------------------------------------------- runtime stage
+FROM python:3.13-slim
 
-# Copy entrypoint before switching to non-root user
-COPY scripts/entrypoint.sh /srv/entrypoint.sh
-RUN chmod +x /srv/entrypoint.sh
+RUN groupadd --system app && useradd --system --gid app --no-create-home app
 
-# Create non-root user and data directory
-RUN groupadd -r app && useradd -r -g app app && mkdir -p /data && chown -R app:app /data /srv
+# Owned by root and opened read-only: the app cannot modify either.
+COPY --from=build /srv/.venv /srv/.venv
+COPY --from=build /srv/misrepresentantes.db /srv/misrepresentantes.db
 
+ENV PATH=/srv/.venv/bin:$PATH \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    DATABASE_URL="sqlite:///file:/srv/misrepresentantes.db?mode=ro&immutable=1&uri=true" \
+    TRUSTED_PROXY_HOPS=1 \
+    PORT=8000
+
+WORKDIR /srv
+USER app
 EXPOSE 8000
 
-USER app
-
-ENTRYPOINT ["/srv/entrypoint.sh"]
+# exec form via sh so $PORT expands while uvicorn still receives SIGTERM directly.
+CMD ["sh", "-c", "exec uvicorn misrepresentantes.main:app --host 0.0.0.0 --port \"$PORT\" --timeout-graceful-shutdown 20 --no-server-header"]

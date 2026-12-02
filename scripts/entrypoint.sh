@@ -6,6 +6,7 @@ TARGET_DB="/data/misrepresentantes.db"
 # Hash of the shipped DB that TARGET_DB was copied from.
 STAMP="/data/misrepresentantes.db.source-sha256"
 
+# Local Docker Compose only (production runs Dockerfile.prod without a volume).
 # The DB holds only published content (no user data), so a new image's DB
 # replaces the one on the volume. Restarting the same image keeps it.
 if [ -f "$SEED_DB" ]; then

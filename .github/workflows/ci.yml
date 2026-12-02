@@ -68,3 +68,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build production Docker image
         run: docker build -f Dockerfile.prod -t misrepresentantes:prod .
+      - name: Smoke test production image
+        run: |
+          docker run -d --name web -p 8000:8000 \
+            -e ENV=production \
+            -e APP_SECRET="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')" \
+            misrepresentantes:prod
+          for i in $(seq 1 30); do
+            if curl -fsS -H 'Host: ci.up.railway.app' http://localhost:8000/health; then
+              curl -fsS -o /dev/null -H 'Host: ci.up.railway.app' http://localhost:8000/comuna/santiago
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs web
+          exit 1

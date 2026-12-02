@@ -17,6 +17,7 @@ dependencies = [
 
 [project.scripts]
 load-data = "misrepresentantes.ingest.loader:main"
+verify-data = "misrepresentantes.ingest.verify:main"
 
 [dependency-groups]
 dev = [

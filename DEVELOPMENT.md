@@ -153,23 +153,28 @@ Importante: luego de modificar modelos, se debe generar la migración correspond
 
 ## Despliegue en producción (Railway)
 
-El proyecto está configurado para desplegarse en Railway mediante `Dockerfile.prod` y `railway.json`.
+El proyecto se despliega en Railway como un **servicio web sin estado**, configurado en `railway.json` y construido con `Dockerfile.prod`. El diseño completo, sus decisiones y los pasos manuales en el panel están en [`docs/diseno-servicio-railway.md`](docs/diseno-servicio-railway.md).
 
 ### Base de datos empaquetada en la imagen
 
-El archivo `misrepresentantes.db` debe versionarse en Git. `Dockerfile.prod` lo copia dentro de la imagen Docker, de modo que Railway puede desplegar y servir los datos inmediatamente, sin depender de un volumen externo ni de cargar datos en el contenedor de producción.
+`misrepresentantes.db` se versiona en Git y viaja dentro de la imagen, que la abre en **modo solo lectura** (`/srv/misrepresentantes.db`). No se usa volumen ni se ejecutan migraciones al arrancar, por lo que el servicio admite réplicas y despliegues sin caída.
 
-### Variables de entorno requeridas en Railway
+El build de la imagen ejecuta `verify-data` y **falla** si la base no está en la última migración o si sus datos no corresponden a los CSV de `src/misrepresentantes/ingest/data/`. CI ejecuta la misma comprobación. Para verificarlo localmente:
 
-Configure las siguientes variables de entorno en el panel de Railway:
+```bash
+uv run verify-data
+```
+
+### Variables de entorno en Railway
 
 ```text
 ENV=production
 APP_SECRET=<secreto-robusto-de-al-menos-32-caracteres>
-DATABASE_URL=sqlite:////data/misrepresentantes.db
 RATE_LIMIT_PER_MINUTE=30
 PORT=8000
 ```
+
+**No** se debe definir `DATABASE_URL` en Railway: la imagen ya trae el valor correcto. `TRUSTED_PROXY_HOPS=1` también viene en la imagen; indica cuántos proxies agregan entradas a `X-Forwarded-For`, para que el límite de solicitudes use la IP real del cliente y no una enviada por él.
 
 `ENV=production` produce los siguientes efectos:
 
@@ -177,47 +182,40 @@ PORT=8000
 - Se activa `TrustedHostMiddleware`, permitiendo los hosts `misrepresentantes.cl`, `*.misrepresentantes.cl`, `*.railway.app`, `*.up.railway.app` y `healthcheck.railway.app`.
 - Se exige que `APP_SECRET` tenga al menos 32 caracteres.
 
-`PORT=8000` es obligatorio. Railway utiliza esta variable para dirigir el tráfico entrante y para el healthcheck. La aplicación expone internamente el puerto 8000; si `PORT` tiene otro valor o no está configurada, el healthcheck falla con "service unavailable" aunque el contenedor haya iniciado correctamente.
+`PORT=8000` es obligatorio. Railway utiliza esta variable para dirigir el tráfico entrante y para el healthcheck.
 
-### Volumen persistente en Railway
+### Configuración del servicio (`railway.json`)
 
-Puede montarse un volumen persistente de Railway en `/data`. El script `scripts/entrypoint.sh` gestiona la inicialización:
-
-- Si el volumen no tiene base de datos, o el hash de la base empaquetada (`/srv/misrepresentantes.db`) difiere del registrado en `/data/misrepresentantes.db.source-sha256`, la copia hacia el volumen. Así, cada despliegue con datos nuevos los publica.
-- Si el hash coincide, reutiliza la base de datos existente.
-- Finalmente, ejecuta `alembic upgrade head` e inicia el servidor.
-
-Cualquier cambio manual en la base de datos del volumen se pierde en el siguiente despliegue con datos nuevos.
+- `watchPatterns`: solo se redespliega con cambios en la aplicación, la base, las dependencias, `Dockerfile.prod` o `railway.json` (no con cambios de documentación).
+- `healthcheckPath: /health`: el nuevo despliegue recibe tráfico solo cuando la base contiene los datos de la imagen.
+- `overlapSeconds` / `drainingSeconds`: el despliegue anterior sigue atendiendo mientras arranca el nuevo y termina sus solicitudes antes de detenerse.
+- `numReplicas`: 1. Puede aumentarse; el límite de solicitudes es por réplica.
 
 ### Pasos para desplegar
 
-1. Asegurarse de que `misrepresentantes.db` esté actualizado y versionado en Git:
+1. Asegurarse de que `misrepresentantes.db` esté actualizado:
 
    ```bash
    uv run alembic upgrade head
    uv run load-data
-   git add misrepresentantes.db src/misrepresentantes/ingest/data/
-   git commit -m "Actualiza datos"
-   git push origin main
+   uv run verify-data
    ```
 
-2. Conectar el repositorio con Railway.
-3. Configurar las variables de entorno indicadas anteriormente.
-4. Iniciar el despliegue. Railway utilizará `Dockerfile.prod` según lo indicado en `railway.json`.
+2. Abrir un PR; al fusionarlo en `main` del remoto de GitHub (`deploy-remote`), Railway construye y despliega.
 
 ### Verificación del despliegue
 
-Railway realiza un healthcheck sobre `/health`. Tras el despliegue, puede verificarse accediendo a:
-
 ```text
-https://<dominio-asignado-por-railway>/health
+https://<dominio>/health
 ```
 
-La respuesta esperada es:
+Respuesta esperada (200):
 
 ```json
-{"status":"ok"}
+{"status":"ok","data_version":"<versión de los datos>"}
 ```
+
+Si responde 503, el campo `detail` indica el problema (por ejemplo, una `DATABASE_URL` antigua en Railway que apunta a un volumen con datos desactualizados).
 
 ## Consideraciones de seguridad
 
@@ -231,6 +229,7 @@ La respuesta esperada es:
 |--------|---------|
 | Instalar dependencias | `uv sync --dev` |
 | Generar base de datos local | `uv run alembic upgrade head && uv run load-data` |
+| Verificar la base antes de desplegar | `uv run verify-data` |
 | Ejecutar localmente | `uv run uvicorn misrepresentantes.main:app --reload` |
 | Ejecutar con Docker | `docker compose up --build` |
 | Ejecutar pruebas | `uv run pytest` |

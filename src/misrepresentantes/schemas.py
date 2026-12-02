@@ -64,3 +64,5 @@ class CommuneOut(BaseModel):
 
 class HealthOut(BaseModel):
     status: str
+    data_version: str | None = None
+    detail: str | None = None

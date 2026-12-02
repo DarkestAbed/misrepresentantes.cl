@@ -199,3 +199,19 @@ def test_parse_socials_drops_unusable_links() -> None:
 )
 def test_region_label(name: str, expected: str) -> None:
     assert region_label(name) == expected
+
+
+def test_committed_database_is_ready_to_ship() -> None:
+    """The DB baked into the image matches the code's migrations and dataset.
+
+    Fails when the CSVs or models changed without `uv run load-data`; the
+    production Docker build runs the same check.
+    """
+    from misrepresentantes.ingest.verify import verify
+
+    root = Path(__file__).resolve().parents[2]
+    engine = create_engine(f"sqlite:///file:{root / 'misrepresentantes.db'}?mode=ro&uri=true")
+    try:
+        assert verify(engine, root / "alembic.ini") == []
+    finally:
+        engine.dispose()
