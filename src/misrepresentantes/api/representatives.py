@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 import time
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -37,6 +38,9 @@ def _request_ip(request: Request, trusted_proxy_hops: int) -> str:
     return hops[-trusted_proxy_hops]
 
 
+# Sync endpoints run in a thread pool: every read or write of the store holds
+# the lock, or a sweep could iterate it while another request inserts.
+_lock = threading.Lock()
 _store: dict[str, list[float]] = {}
 # Sweep entries of IPs that stopped calling, so the store cannot grow forever.
 _SWEEP_EVERY = 1000
@@ -44,6 +48,7 @@ _calls_since_sweep = 0
 
 
 def _sweep(now: float) -> None:
+    """Drop IPs idle for a minute. Caller holds `_lock`."""
     for ip in [ip for ip, hits in _store.items() if not hits or now - hits[-1] >= 60]:
         del _store[ip]
 
@@ -55,20 +60,24 @@ def _rate_limit(request: Request) -> None:
     ip = _request_ip(request, settings.trusted_proxy_hops)
     now = time.time()
 
-    _calls_since_sweep += 1
-    if _calls_since_sweep >= _SWEEP_EVERY:
-        _calls_since_sweep = 0
-        _sweep(now)
+    with _lock:
+        _calls_since_sweep += 1
+        if _calls_since_sweep >= _SWEEP_EVERY:
+            _calls_since_sweep = 0
+            _sweep(now)
 
-    window = _store.setdefault(ip, [])
-    window[:] = [t for t in window if now - t < 60]
-    if len(window) >= limit:
+        window = _store.setdefault(ip, [])
+        window[:] = [t for t in window if now - t < 60]
+        limited = len(window) >= limit
+        if not limited:
+            window.append(now)
+
+    if limited:
         raise HTTPException(
             status_code=429,
             detail="Demasiadas solicitudes. Intente más tarde.",
             headers={"Retry-After": "60"},
         )
-    window.append(now)
 
 
 @router.get("/comunas", response_model=list[CommuneOut])

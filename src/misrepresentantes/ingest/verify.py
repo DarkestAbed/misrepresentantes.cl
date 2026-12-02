@@ -24,14 +24,14 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session, col, select
 
-from misrepresentantes.ingest.loader import GEOGRAPHY_CSV, OFFICIALS_CSV, data_version
+from misrepresentantes.ingest.loader import dataset_version
 from misrepresentantes.models import DataRelease
 
 
 @lru_cache(maxsize=1)
 def expected_data_version() -> str:
-    """Version of the dataset packaged with this code."""
-    return data_version(GEOGRAPHY_CSV, OFFICIALS_CSV)
+    """Version of the dataset packaged with this code (CSVs + loader code)."""
+    return dataset_version()
 
 
 def current_release(session: Session) -> DataRelease | None:
