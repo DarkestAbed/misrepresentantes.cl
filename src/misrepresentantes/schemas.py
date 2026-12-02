@@ -43,13 +43,15 @@ class RepresentativeOut(BaseModel):
 
     id: int
     full_name: str
-    email: str
+    email: str | None = None
     photo_url: str | None = None
     jurisdiction: str | None = None
     office: OfficeOut
     party: PartyOut | None = None
-    term: TermOut
+    pacto: str | None = None
+    term: TermOut | None = None
     social_accounts: list[SocialOut]
+    source_url: str | None = None
 
 
 class CommuneOut(BaseModel):

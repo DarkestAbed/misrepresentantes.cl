@@ -12,12 +12,11 @@ dependencies = [
     "pydantic>=2.10.0",
     "pydantic-settings>=2.7.0",
     "uvicorn[standard]>=0.32.0",
-    "httpx>=0.28.0",
     "python-multipart>=0.0.20",
 ]
 
 [project.scripts]
-seed = "misrepresentantes.seed.generator:main"
+load-data = "misrepresentantes.ingest.loader:main"
 
 [dependency-groups]
 dev = [
@@ -26,6 +25,17 @@ dev = [
     "pytest-asyncio>=0.25.0",
     "ruff>=0.8.0",
     "mypy>=1.13.0",
+    "httpx>=0.28.0",  # fastapi.testclient needs it too
+    "pdfplumber>=0.11",
+    "beautifulsoup4>=4.12",
+    "lxml>=5",
+    "playwright>=1.45",
+]
+# Source-scraping toolchain (scripts/scrape_officials.py); not needed to run the site.
+scrape = [
+    "httpx>=0.28.0",
+    "pandas>=3.0.3",
+    "openpyxl>=3.1.5",
 ]
 
 [tool.pytest.ini_options]
@@ -33,7 +43,7 @@ minversion = "8.0"
 testpaths = ["src/tests"]
 addopts = "--strict-markers --strict-config --cov=misrepresentantes --cov-report=term-missing --cov-fail-under=80"
 asyncio_mode = "auto"
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 
 [tool.coverage.run]
 source = ["src/misrepresentantes"]
@@ -67,6 +77,10 @@ python_version = "3.13"
 strict = true
 warn_return_any = true
 warn_unused_configs = true
+# sqlmodel 0.0.39 stopped shipping its mypy plugin; ORM class-attribute access
+# (selectinload(Rep.x), order_by(Rep.x)) therefore can't be typed and carries
+# targeted ignores instead.
+plugins = ["pydantic.mypy"]
 exclude = ["alembic/versions/"]
 
 [build-system]

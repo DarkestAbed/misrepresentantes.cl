@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
-import unicodedata
 from html import escape
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
-from sqlalchemy.orm import Session, selectinload
-from sqlmodel import select
+from sqlalchemy.orm import Session
+from starlette.responses import Response
 
 from misrepresentantes.db import get_session
-from misrepresentantes.models import Commune, Province, Representative
+from misrepresentantes.ingest.loader import region_label
+from misrepresentantes.lookup import (
+    commune_by_slug,
+    commune_region,
+    constituency_numbers,
+    representatives_for_commune,
+)
 from misrepresentantes.pages.components import (
     accordion_script,
     group_section,
@@ -21,6 +26,7 @@ from misrepresentantes.pages.components import (
     search_input,
     suggestion_link,
 )
+from misrepresentantes.search import find_communes
 
 router = APIRouter(tags=["pages"])
 
@@ -36,18 +42,12 @@ SOCIAL_LABELS: dict[str, str] = {
 }
 
 
-def _normalize(text: str) -> str:
-    return "".join(
-        c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)
-    ).lower()
-
-
 def _social_label(platform: str) -> str:
     return SOCIAL_LABELS.get(platform.lower(), platform.capitalize())
 
 
 @router.get("/", response_class=HTMLResponse)
-def home() -> str:
+def home() -> Response:
     body = (
         "<h1>Busca tus representantes</h1>"
         "<p>Ingresa el nombre de tu comuna para conocer a todos tus representantes electos "
@@ -60,10 +60,8 @@ def home() -> str:
 
 
 @router.get("/comuna/buscar", response_class=HTMLResponse)
-def search_commune_page(q: str, session: Session = Depends(get_session)) -> str:
-    normalized_q = _normalize(q)
-    rows = session.scalars(select(Commune).order_by(Commune.name)).all()
-    communes = [c for c in rows if normalized_q in _normalize(c.name)][:10]
+def search_commune_page(q: str, session: Session = Depends(get_session)) -> Response:
+    communes = find_communes(session, q)
 
     if not communes:
         body = (
@@ -89,26 +87,12 @@ def search_commune_page(q: str, session: Session = Depends(get_session)) -> str:
 
 
 @router.get("/comuna/{slug}", response_class=HTMLResponse)
-def commune_detail(slug: str, session: Session = Depends(get_session)) -> str:
-    commune = session.scalar(select(Commune).where(Commune.slug == slug))
+def commune_detail(slug: str, session: Session = Depends(get_session)) -> Response:
+    commune = commune_by_slug(session, slug)
     if commune is None:
         raise HTTPException(status_code=404, detail="Comuna no encontrada")
 
-    stmt = (
-        select(Representative)
-        .where(Representative.commune_id == commune.id)
-        .options(
-            selectinload(Representative.office),
-            selectinload(Representative.party),
-            selectinload(Representative.terms),
-            selectinload(Representative.social_accounts),
-            selectinload(Representative.commune)
-            .selectinload(Commune.province)
-            .selectinload(Province.region),
-        )
-        .order_by(Representative.office_id, Representative.full_name)
-    )
-    reps = session.scalars(stmt).all()
+    reps = representatives_for_commune(session, commune)
 
     if not reps:
         body = (
@@ -135,11 +119,6 @@ def commune_detail(slug: str, session: Session = Depends(get_session)) -> str:
             if term
             else "No informado"
         )
-        region_name = (
-            rep.commune.province.region.name
-            if rep.commune and rep.commune.province and rep.commune.province.region
-            else ""
-        )
         social_links = [
             f"<a href='{escape(s.url)}' target='_blank' rel='noopener'>{escape(_social_label(s.platform))}</a>"
             for s in rep.social_accounts
@@ -148,9 +127,8 @@ def commune_detail(slug: str, session: Session = Depends(get_session)) -> str:
             full_name=rep.full_name,
             office_name=rep.office.name,
             jurisdiction=rep.jurisdiction,
-            commune_name=rep.commune.name,
-            region_name=region_name,
             party_name=rep.party.name if rep.party else None,
+            pacto=rep.pacto,
             email=rep.email,
             term_text=term_text,
             photo_url=rep.photo_url,
@@ -175,8 +153,18 @@ def commune_detail(slug: str, session: Session = Depends(get_session)) -> str:
                 )
             )
 
+    region = commune_region(commune)
+    district, senate_circ = constituency_numbers(session, commune)
+    meta_parts = [
+        f"Provincia de {commune.province.name}" if commune.province else None,
+        region_label(region.name) if region else None,
+        f"Distrito {district}" if district else None,
+        f"Circunscripción senatorial {senate_circ}" if senate_circ else None,
+    ]
+    meta = " · ".join(escape(p) for p in meta_parts if p)
     body = (
         f"<h1>Representantes de {escape(commune.name)}</h1>"
+        f"<p class='commune-meta'>{meta}</p>"
         f"{search_input()}" + "<div class='results'>" + "".join(group_sections) + "</div>"
     )
     scripts = f"{search_autocomplete_script()} {accordion_script()}"

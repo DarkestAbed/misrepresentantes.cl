@@ -288,6 +288,14 @@ body.has-js .accordion-panel.open {
   color: var(--fg-2);
   font-style: italic;
 }
+.muted,
+.rep-pacto {
+  color: var(--fg-2);
+}
+.commune-meta {
+  color: var(--fg-2);
+  margin-top: -0.5rem;
+}
 .group {
   border: 2px solid var(--border);
   border-radius: 8px;
@@ -395,10 +403,6 @@ def page(title: str, body_html: str, extra_scripts: str = "") -> str:
         f"{scripts}"
         "</body></html>"
     )
-
-
-def card(html: str) -> str:
-    return f"<section class='card'>{html}</section>"
 
 
 def search_input() -> str:
@@ -571,18 +575,23 @@ def representative_card(
     full_name: str,
     office_name: str,
     jurisdiction: str | None,
-    commune_name: str,
-    region_name: str,
     party_name: str | None,
-    email: str,
+    pacto: str | None,
+    email: str | None,
     term_text: str,
     photo_url: str | None,
     social_links: Iterable[str],
 ) -> str:
-    geo_parts = [p for p in [office_name, jurisdiction, f"{commune_name} / {region_name}"] if p]
-    geo_line = " - ".join(escape(p) for p in geo_parts)
+    geo_parts = [p for p in [office_name, jurisdiction] if p]
+    geo_line = " · ".join(escape(p) for p in geo_parts)
     party = escape(party_name or "Independiente")
-    email_html = f"<a href='mailto:{escape(email)}'>{escape(email)}</a>"
+    if pacto:
+        party += f" <span class='rep-pacto'>({escape(pacto)})</span>"
+    email_html = (
+        f"<a href='mailto:{escape(email)}'>{escape(email)}</a>"
+        if email
+        else "<span class='muted'>Sin correo publicado</span>"
+    )
     social_html = " - ".join(social_links) if social_links else ""
 
     return (

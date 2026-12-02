@@ -53,3 +53,9 @@ Thumbs.db
 
 # Claude session files
 .claude/
+
+# Scrape pipeline outputs (raw CSV, scratch PDFs, HTML cache, Playwright browser cache).
+# This is the HOST-side path; the Docker runtime mounts /data as a volume for the
+# production SQLite DB — they are unrelated and intentionally kept separate.
+scrape_data/
+.playwright/

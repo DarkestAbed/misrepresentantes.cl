@@ -64,3 +64,6 @@ docker-compose*.yml
 *.sqlite
 *.sqlite3
 !misrepresentantes.db
+
+# Scraper cache and raw output (the loader reads the copies under src/)
+scrape_data/

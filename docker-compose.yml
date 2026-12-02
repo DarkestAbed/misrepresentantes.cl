@@ -1,22 +1,7 @@
 services:
-  db:
-    image: busybox:stable
-    volumes:
-      - sqlite_data:/data
-    command: ["sh", "-c", "mkdir -p /data && tail -f /dev/null"]
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "test", "-d", "/data"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
   backend:
     build: .
     restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
     env_file:
       - .env
     environment:
