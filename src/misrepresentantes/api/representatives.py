@@ -25,17 +25,13 @@ from misrepresentantes.search import find_communes
 router = APIRouter(tags=["representatives"])
 
 
-def _request_ip(request: Request, trusted_proxy_hops: int) -> str:
+def _request_ip(request: Request, client_ip_header: str) -> str:
     client = request.client
     peer = client.host if client else "unknown"
-    if trusted_proxy_hops == 0:
+    if not client_ip_header:
         return peer
-    forwarded = request.headers.get("x-forwarded-for", "")
-    hops = [part.strip() for part in forwarded.split(",") if part.strip()]
-    if len(hops) < trusted_proxy_hops:
-        # Fewer entries than proxies we trust: the request bypassed them.
-        return peer
-    return hops[-trusted_proxy_hops]
+    value = request.headers.get(client_ip_header, "").strip()
+    return value or peer
 
 
 # Sync endpoints run in a thread pool: every read or write of the store holds
@@ -57,7 +53,7 @@ def _rate_limit(request: Request) -> None:
     global _calls_since_sweep
     settings = get_settings()
     limit = settings.rate_limit_per_minute
-    ip = _request_ip(request, settings.trusted_proxy_hops)
+    ip = _request_ip(request, settings.client_ip_header)
     now = time.time()
 
     with _lock:

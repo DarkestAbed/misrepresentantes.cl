@@ -41,7 +41,6 @@ ENV PATH=/srv/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     DATABASE_URL="sqlite:///file:/srv/misrepresentantes.db?mode=ro&immutable=1&uri=true" \
-    TRUSTED_PROXY_HOPS=1 \
     PORT=8000
 
 WORKDIR /srv

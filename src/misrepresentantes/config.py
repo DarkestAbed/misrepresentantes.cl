@@ -31,11 +31,11 @@ class Settings(BaseSettings):
     app_secret: str = Field(min_length=1, default="local-secret-not-safe")
     env: Env = Env.LOCAL
     rate_limit_per_minute: int = Field(default=30, ge=1)
-    # Reverse proxies in front of the app that append to X-Forwarded-For.
-    # 0: use the socket peer and ignore the header (local, tests). N > 0: the
-    # client is the N-th address from the right, the one the outermost trusted
-    # proxy appended; anything further left is client-supplied and spoofable.
-    trusted_proxy_hops: int = Field(default=0, ge=0)
+    # Header carrying the client IP, set by the platform's edge proxy (Railway:
+    # "X-Real-IP", which it overwrites on every request). Empty: use the socket
+    # peer. Never point this at X-Forwarded-For on Railway: the edge passes the
+    # client's own value through, so it can be spoofed.
+    client_ip_header: str = ""
 
     @field_validator("app_secret", mode="after")
     @classmethod

@@ -1,6 +1,6 @@
 # Diseño del servicio en Railway
 
-Estado: propuesto e implementado en la rama `feat/railway-stateless-service` (2026-12-02).
+Estado: implementado (2026-12-02). Desde la misma fecha el servicio vive en un proyecto propio de Railway (`misrepresentantes`, servicio `web`), descrito en `.railway/railway.ts` y desplegado con `railway up` desde la CLI, sin integración con GitHub. Ver [DEVELOPMENT.md](../DEVELOPMENT.md#despliegue-en-producción-railway).
 
 ## Contexto
 
@@ -39,8 +39,8 @@ Un único servicio web **sin estado**. La base de datos es un artefacto inmutabl
 3. **El healthcheck valida los datos.** `/health` responde 503 si la base no tiene una versión de datos o si no coincide con la de la imagen. Railway solo enruta tráfico al nuevo despliegue cuando responde 200; si falla, el anterior sigue atendiendo.
 4. **Despliegue con solape.** `overlapSeconds` mantiene el despliegue anterior activo mientras el nuevo arranca, y `drainingSeconds` deja terminar las solicitudes en curso antes de `SIGKILL`. Uvicorn cierra limpiamente al recibir `SIGTERM`.
 5. **Imagen multi-etapa y fijada.** `uv` fijado a una versión, `uv sync --locked`, paquete instalado sin modo editable, bytecode precompilado. La imagen final no contiene `uv`, Alembic, los fuentes ni la caché: solo el entorno virtual y la base. Arranca `uvicorn` directamente, como usuario no root, con la base propiedad de root (no escribible).
-6. **IP del cliente detrás del proxy.** Nueva variable `TRUSTED_PROXY_HOPS` (0 por defecto; 1 en la imagen de producción). Con `N > 0` se toma la N-ésima IP **desde la derecha** de `X-Forwarded-For`, que agrega el proxy de Railway y el cliente no puede falsificar. El registro de IPs elimina entradas vencidas.
-7. **Solo se redespliega lo que cambia el servicio.** `watchPatterns` limita los despliegues a cambios en `src/`, `misrepresentantes.db`, dependencias, `Dockerfile.prod` y `railway.json`.
+6. **IP del cliente detrás del proxy.** Variable `CLIENT_IP_HEADER` (vacía por defecto: IP del socket). En Railway vale `X-Real-IP`, que el edge sobrescribe en cada solicitud. Se comprobó en producción que Railway **reenvía `X-Forwarded-For` tal como lo envía el cliente** (no le agrega la IP real), por lo que no sirve para identificar clientes. El registro de IPs elimina entradas vencidas.
+7. **Despliegue explícito.** El código se sube con `railway up` (sin despliegue automático desde GitHub), y la configuración del servicio está en `.railway/railway.ts` (Infraestructura como Código; `railway.json` queda obsoleto desde 2027-01-01).
 8. **Una réplica por defecto.** Con el servicio sin estado basta cambiar `numReplicas` en `railway.json` para escalar. Más réplicas implican más costo y el límite de solicitudes (en memoria) pasa a ser por réplica: el límite efectivo es `RATE_LIMIT_PER_MINUTE × réplicas`.
 
 ### Fuera de alcance (por ahora)
@@ -66,7 +66,7 @@ En el panel del servicio:
 3. **Región (opcional):** *Settings → Region → US East*.
 4. Verificar en los logs que `/health` responde `{"status":"ok","data_version":"…"}` y que el límite de solicitudes ve la IP real (ver abajo).
 
-**Comprobar `TRUSTED_PROXY_HOPS`:** tras el despliegue, hacer una solicitud con un encabezado falso (`curl -H 'X-Forwarded-For: 1.2.3.4' https://<dominio>/api/comunas?q=a` repetido más de `RATE_LIMIT_PER_MINUTE` veces): debe responder 429. Si responde 429 a todos los usuarios a la vez, la cadena del proxy tiene más saltos: subir el valor.
+**Comprobar el límite de solicitudes:** tras el despliegue, repetir más de `RATE_LIMIT_PER_MINUTE` veces en un minuto `curl -H 'X-Real-IP: 1.2.3.4' -H 'X-Forwarded-For: 5.6.7.8' https://<dominio>/api/comunas?q=a` cambiando los valores falsos en cada solicitud: debe terminar respondiendo 429.
 
 ## Reversión
 

@@ -174,7 +174,7 @@ RATE_LIMIT_PER_MINUTE=30
 PORT=8000
 ```
 
-**No** se debe definir `DATABASE_URL` en Railway: la imagen ya trae el valor correcto. `TRUSTED_PROXY_HOPS=1` también viene en la imagen; indica cuántos proxies agregan entradas a `X-Forwarded-For`, para que el límite de solicitudes use la IP real del cliente y no una enviada por él.
+**No** se debe definir `DATABASE_URL` en Railway: la imagen ya trae el valor correcto. `CLIENT_IP_HEADER=X-Real-IP` (definida en `.railway/railway.ts`) indica de qué encabezado tomar la IP del cliente para el límite de solicitudes: el edge de Railway lo sobrescribe en cada solicitud. `X-Forwarded-For` no sirve: Railway lo reenvía tal como lo manda el cliente.
 
 `ENV=production` produce los siguientes efectos:
 
@@ -184,24 +184,39 @@ PORT=8000
 
 `PORT=8000` es obligatorio. Railway utiliza esta variable para dirigir el tráfico entrante y para el healthcheck.
 
-### Configuración del servicio (`railway.json`)
+### Infraestructura como código (`.railway/railway.ts`)
 
-- `watchPatterns`: solo se redespliega con cambios en la aplicación, la base, las dependencias, `Dockerfile.prod` o `railway.json` (no con cambios de documentación).
-- `healthcheckPath: /health`: el nuevo despliegue recibe tráfico solo cuando la base contiene los datos de la imagen.
-- `overlapSeconds` / `drainingSeconds`: el despliegue anterior sigue atendiendo mientras arranca el nuevo y termina sus solicitudes antes de detenerse.
-- `numReplicas`: 1. Puede aumentarse; el límite de solicitudes es por réplica.
+El proyecto de Railway `misrepresentantes` y su servicio `web` se describen en `.railway/railway.ts` (Dockerfile, healthcheck, despliegue con solape, réplicas y variables). El código se sube con la CLI de Railway, sin integración con GitHub.
+
+Requisitos (una vez):
+
+```bash
+npm ci --prefix .railway     # SDK de Railway para evaluar railway.ts
+railway login
+railway link                 # elegir el proyecto "misrepresentantes"
+```
+
+`APP_SECRET` no está en el repositorio (`preserve()`); se define una vez:
+
+```bash
+python3 -c 'import secrets,sys; sys.stdout.write(secrets.token_urlsafe(48))' \
+  | railway variable set APP_SECRET --stdin --service web
+```
+
+No usar `ctx.randomString()` para secretos: es un hash del nombre del entorno y una etiqueta, cualquiera con el código puede recalcularlo.
 
 ### Pasos para desplegar
 
-1. Asegurarse de que `misrepresentantes.db` esté actualizado:
+1. Asegurarse de que la base esté al día: `uv run verify-data` (si falla: `uv run alembic upgrade head && uv run load-data`).
+2. Con CI en verde y el cambio en `main`, desde un checkout limpio de `main`:
 
    ```bash
-   uv run alembic upgrade head
-   uv run load-data
-   uv run verify-data
+   railway config plan                  # revisar cambios de infraestructura
+   railway config apply                 # solo si el plan muestra cambios
+   railway up --service web --ci -m "$(git rev-parse --short HEAD)"
    ```
 
-2. Abrir un PR; al fusionarlo en `main` del remoto de GitHub (`deploy-remote`), Railway construye y despliega.
+`railway up` sube el directorio actual (respeta `.gitignore`), construye `Dockerfile.prod` y despliega con solape. Si el healthcheck falla, el despliegue anterior sigue atendiendo.
 
 ### Verificación del despliegue
 

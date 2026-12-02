@@ -1,0 +1,8 @@
+{
+  "name": "misrepresentantes-railway-iac",
+  "private": true,
+  "description": "Railway Infrastructure as Code SDK for .railway/railway.ts (the app itself is Python).",
+  "devDependencies": {
+    "railway": "^3.20.3"
+  }
+}

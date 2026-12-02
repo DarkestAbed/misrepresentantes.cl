@@ -59,3 +59,6 @@ Thumbs.db
 # production SQLite DB — they are unrelated and intentionally kept separate.
 scrape_data/
 .playwright/
+
+# Railway IaC SDK (installed with: npm ci --prefix .railway)
+.railway/node_modules/

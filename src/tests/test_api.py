@@ -114,28 +114,25 @@ def test_rate_limit_returns_429_with_retry_after(
         rep_module._store.clear()
 
 
-def _request(peer: str, forwarded: str | None) -> Request:
-    headers = [(b"x-forwarded-for", forwarded.encode())] if forwarded is not None else []
-    return Request({"type": "http", "headers": headers, "client": (peer, 1234)})
+def _request(peer: str, headers: dict[str, str]) -> Request:
+    raw = [(k.lower().encode(), v.encode()) for k, v in headers.items()]
+    return Request({"type": "http", "headers": raw, "client": (peer, 1234)})
 
 
 @pytest.mark.parametrize(
-    ("hops", "forwarded", "expected"),
+    ("header", "headers", "expected"),
     [
-        # No trusted proxy: the header is ignored entirely.
-        (0, "1.2.3.4", "10.0.0.1"),
-        # One proxy: its appended entry (rightmost) is the client; a spoofed
-        # value the client sent sits further left and is ignored.
-        (1, "1.2.3.4, 203.0.113.7", "203.0.113.7"),
-        (1, "203.0.113.7", "203.0.113.7"),
-        (2, "1.2.3.4, 203.0.113.7, 10.1.1.1", "203.0.113.7"),
-        # Fewer entries than trusted proxies: fall back to the socket peer.
-        (2, "203.0.113.7", "10.0.0.1"),
-        (1, None, "10.0.0.1"),
+        # No header configured: the socket peer, whatever the client sends.
+        ("", {"X-Real-IP": "203.0.113.7", "X-Forwarded-For": "1.2.3.4"}, "10.0.0.1"),
+        # Header configured: its value; X-Forwarded-For is ignored.
+        ("X-Real-IP", {"X-Real-IP": "203.0.113.7", "X-Forwarded-For": "1.2.3.4"}, "203.0.113.7"),
+        # Header configured but absent or empty: fall back to the peer.
+        ("X-Real-IP", {}, "10.0.0.1"),
+        ("X-Real-IP", {"X-Real-IP": "  "}, "10.0.0.1"),
     ],
 )
-def test_request_ip(hops: int, forwarded: str | None, expected: str) -> None:
-    assert _request_ip(_request("10.0.0.1", forwarded), hops) == expected
+def test_request_ip(header: str, headers: dict[str, str], expected: str) -> None:
+    assert _request_ip(_request("10.0.0.1", headers), header) == expected
 
 
 def test_sweep_drops_idle_ips() -> None:
